@@ -3,63 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#191b20">
-  <meta name="description" content="Open the VRYKS marketing desktop. Explore paid media, search, creator partnerships, email marketing and selected studio projects.">
+  <meta name="theme-color" content="#161925">
+  <meta name="description" content="Explore marketing services, selected projects and project briefs from the VRYKS creative studio.">
   <title>VRYKS — Marketing Studio</title>
-  <link rel="icon" href="assets/studio-mark.png">
+  <link rel="icon" href="assets/v-mark.png">
+  <link rel="preload" as="image" href="assets/coast.jpg" fetchpriority="high">
   <link rel="stylesheet" href="desktop.css">
+  <script>try{if(!sessionStorage.getItem('vryks-started')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('starting');document.documentElement.dataset.theme=localStorage.getItem('vryks-appearance')||'dark'}catch{}</script>
   <script defer src="icons.js"></script>
   <script defer src="desktop.js"></script>
 </head>
 <body>
-  <div class="wallpaper" aria-hidden="true"></div>
-  <header class="menubar">
-    <nav class="app-menu" aria-label="Desktop menu">
-      <button class="apple" data-menu="Studio" aria-label="Studio menu"><i data-icon="apple"></i></button>
-      <button class="app-name" data-menu="Finder">Finder</button>
-      <button class="menu-text" data-menu="File">File</button>
-      <button class="menu-text" data-menu="View">View</button>
-      <button class="menu-text" data-menu="Go">Go</button>
-      <button class="menu-text" data-menu="Window">Window</button>
-      <button class="menu-text" data-menu="Help">Help</button>
-    </nav>
-    <div class="system-tray">
-      <button class="appearance" data-action="theme" aria-label="Switch to light appearance"><i data-icon="moon"></i><span>Dark</span></button>
-      <i class="tray-symbol wifi" data-icon="wifi" aria-hidden="true"></i>
-      <i class="tray-symbol battery" data-icon="battery" aria-hidden="true"></i>
-      <button data-action="search" aria-label="Search the studio"><i data-icon="search"></i></button>
-      <button data-app="settings" aria-label="Open appearance settings"><i data-icon="controls"></i></button>
-      <time id="menu-time"></time>
+  <div class="boot" aria-hidden="true"><img src="assets/v-mark.png" alt=""><span class="boot-track"></span></div>
+  <img class="wallpaper" src="assets/coast.jpg" fetchpriority="high" alt="">
+  <header class="menubar" aria-label="Desktop controls">
+    <button class="studio-button" data-app="notes" aria-label="About VRYKS" title="About VRYKS"><img src="assets/v-mark.png" alt=""></button>
+    <div class="notch-area">
+      <button class="notch" id="notch" aria-label="Open studio navigation" aria-expanded="false" aria-controls="studio-nav" title="Studio navigation"><span class="lens"></span><span class="notch-handle"></span></button>
+      <nav class="notch-nav" id="studio-nav" aria-label="Studio navigation" inert></nav>
+    </div>
+    <div class="tray">
+      <button class="appearance" data-action="theme" aria-label="Switch appearance"></button>
+      <button data-action="search" aria-label="Search the studio" title="Search the studio"><i data-icon="search"></i></button>
+      <button data-action="menu" aria-label="Desktop options" title="Desktop options" aria-haspopup="menu"><i data-icon="controls"></i></button>
     </div>
   </header>
-  <main class="desktop" aria-label="VRYKS studio desktop">
-    <aside class="calendar" aria-label="Today's date">
-      <div class="calendar-date"><b id="day-name"></b><strong id="day-number"></strong><span>Studio calendar</span></div>
-      <div class="month"><b id="month-name"></b><div id="month-grid" aria-hidden="true"></div></div>
-    </aside>
-    <section class="hero" aria-labelledby="studio-title">
-      <h1 id="studio-title"><img src="assets/vryks-chrome.webp" alt="VRYKS"><span>Marketing Studio</span></h1>
+  <main class="desktop" aria-label="VRYKS marketing studio">
+    <section class="hero" aria-label="Studio desktop">
+      <time class="clock" id="clock" aria-label="Local time"></time>
       <button class="explore" data-app="services"><i data-icon="folder-line"></i>Explore services</button>
     </section>
-    <nav class="desktop-files" aria-label="Desktop files">
-      <button data-app="projects"><i class="file-art" data-art="folder"></i><span>Projects</span></button>
-      <button data-app="services"><i class="file-art" data-art="folder"></i><span>Services</span></button>
-      <button data-app="notes"><i class="file-art" data-art="document"></i><span>Studio Notes</span></button>
-      <button data-app="contact"><i class="file-art" data-art="contact"></i><span>Contact Card</span></button>
-    </nav>
-    <section class="app-window" id="app-window" aria-label="Studio window" hidden>
-      <header class="titlebar" id="window-handle">
+    <section class="app-window" id="app-window" aria-label="Studio Finder" hidden>
+      <div class="window-rail">
         <div class="traffic"><button data-action="close" aria-label="Close window">×</button><button data-action="minimize" aria-label="Minimize window">−</button><button data-action="zoom" aria-label="Zoom window">+</button></div>
-        <strong id="window-title">Finder</strong><button class="window-search" data-action="search" aria-label="Search the studio"><i data-icon="search"></i></button>
-      </header>
-      <div class="window-body"><nav class="sidebar" aria-label="Studio locations"></nav><article id="window-content" tabindex="-1"></article></div>
+        <nav class="sidebar" aria-label="Studio locations"></nav>
+      </div>
+      <div class="pane">
+        <header class="titlebar" id="window-handle">
+          <div class="history-controls"><button data-action="back" aria-label="Previous folder"><i data-icon="back"></i></button><button data-action="forward" aria-label="Next folder"><i data-icon="next"></i></button></div>
+          <strong id="window-title"></strong>
+          <button class="window-search" data-action="search" aria-label="Search this studio"><i data-icon="search"></i></button>
+        </header>
+        <article id="window-content" tabindex="-1"></article>
+      </div>
     </section>
-    <div id="search-layer" class="search-layer" hidden>
-      <section class="spotlight" role="dialog" aria-modal="true" aria-label="Search the studio">
-        <div class="search-input"><i data-icon="search"></i><input id="search-field" type="search" autocomplete="off" placeholder="Search the studio" aria-label="Search services and projects"><button data-action="exit-search" aria-label="Close search">Esc</button></div><div id="results"></div>
-      </section>
-    </div>
   </main>
-  <nav class="dock" aria-label="Studio apps" id="dock"></nav>
-  <div class="menu-pop" id="menu-pop" hidden></div>
-</body></html>
+  <div class="dock-edge" id="dock-edge"><button class="dock-handle" aria-label="Show dock" aria-expanded="false" aria-controls="dock"><span></span></button><nav class="dock" id="dock" aria-label="Studio dock" inert></nav></div>
+  <div id="search-layer" class="search-layer" hidden><section class="spotlight" role="dialog" aria-modal="true" aria-label="Search the studio">
+    <div class="search-input"><i data-icon="search"></i><input id="search-field" type="search" autocomplete="off" placeholder="Search the studio" aria-label="Search services and projects"><button data-action="exit-search" aria-label="Close search">Esc</button></div><div id="results"></div>
+  </section></div>
+  <div class="menu-pop" id="menu-pop" role="menu" aria-label="Studio options" hidden></div>
+</body>
+</html>

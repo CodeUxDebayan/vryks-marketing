@@ -25,8 +25,8 @@ function artwork(name) {
   const tile=(g)=>'<rect x="4" y="4" width="56" height="56" rx="13.2" fill="'+fill(g)+'" stroke="white" stroke-opacity=".46" stroke-width="1"/>';
   let defs='',shape='';
   if(name==='folder') {
-    defs=grad('back','#4cbafa','#0876bd')+grad('front','#a3e2ff','#6ac6f6','#40a7e0')+grad('rim','#eafaff','#83d6fe');
-    shape='<path d="M3 12q0-3 4-3h14q2 0 4 2l3 3h28q5 0 5 5v30q0 4-4 4H7q-4 0-4-4Z" fill="'+fill('back')+'" stroke="#278ec8" stroke-width=".8"/><rect x="5" y="17" width="54" height="32" rx="3" fill="#f1fcff"/><rect x="2.5" y="18.4" width="59" height="35.8" rx="4.4" fill="'+fill('front')+'" stroke="'+fill('rim')+'" stroke-width="1"/><path d="M6 52.8h52" stroke="#2589bf" opacity=".45"/>';
+    defs=grad('back','#647ee9','#465dbf')+grad('front','#a9bdff','#879ffb','#6f8ded')+grad('rim','#c1cfff','#7994ee');
+    shape='<path d="M3 17q0-7 7-7h10c3 0 4 1 6 3s3 2 6 2h19q8 0 8 8v24q0 7-7 7H10q-7 0-7-7Z" fill="'+fill('back')+'"/><rect x="8" y="19" width="43" height="26" rx="4" fill="#e5e9fb"/><path d="M4 27q0-5 5-5h43q6 0 7 6l2 19q1 7-6 7H12q-7 0-7-7Z" fill="'+fill('front')+'" stroke="'+fill('rim')+'" stroke-width=".7"/>';
   } else if(name==='document') {
     defs=grad('doc','#fff','#ecece9','#c8c8c6');shape='<path d="M12 3.5h28l12 12v44q0 2-2 2H14q-2 0-2-2Z" fill="'+fill('doc')+'" stroke="#bebfbd"/><path d="M40 4v12h12" fill="#adadad"/><g stroke="#90908e" stroke-width="1.3"><path d="M19 24h25m-25 5h21m-21 5h25m-25 5h21"/></g><text x="31.7" y="54" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="bold" fill="#717171">TXT</text>';
   } else if(name==='contact') {
