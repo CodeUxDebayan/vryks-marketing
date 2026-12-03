@@ -1,13 +1,58 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VRYKS — Marketing Studio</title>
-    <script type="module" crossorigin src="/assets/index-B8YQqZPk.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BRmINROf.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#161925">
+  <meta name="description" content="Explore marketing services, selected projects and project briefs from the VRYKS creative studio.">
+  <title>VRYKS — Marketing Studio</title>
+  <link rel="icon" href="assets/v-mark.png">
+  <link rel="preload" as="image" href="assets/coast.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="desktop.css">
+  <script>try{if(!sessionStorage.getItem('vryks-started')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('starting');document.documentElement.dataset.theme=localStorage.getItem('vryks-appearance')||'dark'}catch{}</script>
+  <script defer src="icons.js"></script>
+  <script defer src="desktop.js"></script>
+</head>
+<body>
+  <div class="boot" aria-hidden="true"><img src="assets/v-mark.png" alt=""><span class="boot-track"></span></div>
+  <img class="wallpaper wallpaper-dark" src="assets/wallpaper-dark.jpg" fetchpriority="high" alt="">
+  <img class="wallpaper wallpaper-light" src="assets/wallpaper-light.jpg" alt="">
+  <header class="menubar" aria-label="Desktop controls">
+    <button class="studio-button" data-app="notes" aria-label="About VRYKS" title="About VRYKS"><img src="assets/v-mark.png" alt=""></button>
+    <div class="notch-area">
+      <button class="notch" id="notch" aria-label="Open studio navigation" aria-expanded="false" aria-controls="studio-nav" title="Studio navigation"><span class="lens"></span><span class="notch-handle"></span><span class="notch-eq" aria-hidden="true"><span></span><span></span><span></span></span></button>
+      <nav class="notch-nav" id="studio-nav" aria-label="Studio navigation" inert></nav>
+    </div>
+    <div class="tray">
+      <button class="appearance" data-action="theme" aria-label="Switch appearance"></button>
+      <button data-action="search" aria-label="Search the studio" title="Search the studio"><i data-icon="search"></i></button>
+      <button data-action="menu" aria-label="Desktop options" title="Desktop options" aria-haspopup="menu"><i data-icon="controls"></i></button>
+    </div>
+  </header>
+  <main class="desktop" aria-label="VRYKS marketing studio">
+    <section class="hero" aria-label="Studio desktop">
+      <time class="clock" id="clock" aria-label="Local time"></time>
+      <button class="explore" data-app="services"><i data-icon="folder-line"></i>Explore services</button>
+    </section>
+    <section class="app-window" id="app-window" aria-label="Studio Finder" hidden>
+      <div class="window-rail">
+        <div class="traffic"><button data-action="close" aria-label="Close window">×</button><button data-action="minimize" aria-label="Minimize window">−</button><button data-action="zoom" aria-label="Zoom window">+</button></div>
+        <nav class="sidebar" aria-label="Studio locations"></nav>
+      </div>
+      <div class="pane">
+        <header class="titlebar" id="window-handle">
+          <div class="history-controls"><button data-action="back" aria-label="Previous folder"><i data-icon="back"></i></button><button data-action="forward" aria-label="Next folder"><i data-icon="next"></i></button></div>
+          <strong id="window-title"></strong>
+          <button class="window-search" data-action="search" aria-label="Search this studio"><i data-icon="search"></i></button>
+        </header>
+        <article id="window-content" tabindex="-1"></article>
+      </div>
+    </section>
+  </main>
+  <div class="dock-edge" id="dock-edge"><button class="dock-handle" aria-label="Show dock" aria-expanded="false" aria-controls="dock"><span></span></button><nav class="dock" id="dock" aria-label="Studio dock" inert></nav></div>
+  <div id="search-layer" class="search-layer" hidden><section class="spotlight" role="dialog" aria-modal="true" aria-label="Search the studio">
+    <div class="search-input"><i data-icon="search"></i><input id="search-field" type="search" autocomplete="off" placeholder="Search the studio" aria-label="Search services and projects"><button data-action="exit-search" aria-label="Close search">Esc</button></div><div id="results"></div>
+  </section></div>
+  <div class="menu-pop" id="menu-pop" role="menu" aria-label="Studio options" hidden></div>
+</body>
 </html>

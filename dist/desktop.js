@@ -1,0 +1,417 @@
+const services = {
+  strategy:{name:'Marketing strategy',tag:'Positioning & campaign planning',copy:'Before buying a placement or writing a headline, we work out who needs to hear from you, what they care about and what you want them to do next.',files:['Audience and competitive research','Positioning, message hierarchy and campaign brief','A channel plan tied to a commercial objective']},
+  paid:{name:'Paid media',tag:'Meta Ads & Google Ads',copy:'Reach people while they are discovering a category or actively searching for a solution. We pair audience and keyword choices with creative that makes the offer clear.',files:['Audience, keyword and offer planning','Campaign creative and landing-page direction','Test plans and reporting against agreed measures']},
+  social:{name:'Social, content & creators',tag:'Editorial direction & partnerships',copy:'Give people a reason to follow your brand between launches. We shape a publishing rhythm around the questions, stories and formats your audience comes back for.',files:['Content pillars and an editorial calendar','Platform-specific copy and creative briefs','Creator selection and partnership direction']},
+  seo:{name:'Search & SEO',tag:'Organic discovery',copy:'Turn the language your customers search for into pages that answer their questions. We connect search intent with site structure, useful content and a clear next step.',files:['Search intent and keyword mapping','On-page structure, titles and internal links','Editorial briefs for priority search topics']},
+  email:{name:'Email marketing',tag:'Campaigns & customer journeys',copy:'A first-time subscriber and a returning customer need different messages. We plan email around those moments, from the introduction to the next purchase.',files:['Audience segments and lifecycle planning','Welcome sequences and campaign copy','An email calendar aligned with launches and offers']},
+  pr:{name:'PR & personal branding',tag:'Founder voice & media outreach',copy:'Make the people behind the business easier to understand and remember. We find the stories a founder can speak to with authority and give each story a fitting outlet.',files:['Founder positioning and voice guidelines','Editorial angles, pitches and press materials','A publishing plan for founder-led content']}
+};
+const projects = {
+  realtrip:{name:'Realtrip',image:'realtrip.webp',url:'https://realtrip.in',tag:'Travel platform',copy:'A travel product needs to turn curiosity into a plan. VRYKS worked across product strategy, user experience and web development for Realtrip.',files:['Product strategy','User experience design','Web development']},
+  amata:{name:'Amata Jute Tea',image:'amata.webp',url:'https://amatajutetea.com',tag:'Consumer brand',copy:'Amata brings jute tea to the shelf and the screen. The studio’s work spans brand identity, packaging and e-commerce, giving shoppers a consistent way to recognise the product.',files:['Brand identity','Packaging design','E-commerce and web']},
+  vivi:{name:'Tales by Vivi',image:'vivi.webp',url:'https://talesbyvivi.com',tag:'Creative portfolio',copy:'A portfolio gives a creative practice a home of its own. VRYKS shaped the visual identity and website for Tales by Vivi, bringing its work together in one place.',files:['Visual identity','Creative portfolio','Web design and development']},
+  ishan:{name:'Ishan Mitra',url:'https://ishan.vryks.com',tag:'Personal brand',copy:'A personal brand starts with a clear point of view. VRYKS brought identity, content and web design together in Ishan Mitra’s portfolio.',files:['Personal branding','Portfolio and content','Web design']},
+  misus:{name:'Misus Refactories',url:'https://misus-refactories-psi.vercel.app/',tag:'Industrial software',copy:'For Misus Refactories, the work centred on how people use an industrial software product. VRYKS worked across SaaS engineering and user experience.',files:['SaaS engineering','User experience design']}
+};
+const apps={
+  finder:{label:'Finder',icon:'desktop',art:'finder'},services:{label:'Services',icon:'grid',art:'services'},
+  projects:{label:'Projects',icon:'folder-line',art:'projects'},notes:{label:'Studio Notes',icon:'notes',art:'notes'},
+  contact:{label:'Contact',icon:'mail',art:'contact-app'},settings:{label:'Appearance',icon:'controls',art:'settings'}
+};
+const headings=(title,description)=>'<h2>'+title+'</h2><p>'+description+'</p>';
+const cta=(id,label)=>'<button data-app="'+id+'" class="action-button">'+label+'</button>';
+function entry(id,name,desc,art='folder'){
+  return '<button class="entry" data-app="'+id+'"><i class="mini-art">'+artwork(art)+'</i><span><strong>'+name+'</strong><small>'+desc+'</small></span><i>'+symbol('next')+'</i></button>';
+}
+function detail(group,key,item){
+  const isProject=group==='projects';
+  return '<button class="back-link" data-app="'+group+'"><i>'+symbol('back')+'</i>'+apps[group].label+'</button><h2>'+item.name+'</h2><p>'+item.copy+'</p>'+(item.image?'<img class="project-img project-'+key+'" src="assets/'+item.image+'" alt="'+item.name+' project preview">':'')+'<h3>'+(isProject?'Project scope':'What we can build with you')+'</h3><ul class="detail-list">'+item.files.map(v=>'<li>'+v+'</li>').join('')+'</ul>'+cta('contact',isProject?'Discuss a project like this':'Brief the studio')+(isProject?'<a class="visit-project" href="'+item.url+'" target="_blank" rel="noopener noreferrer">Visit project website</a>':'');
+}
+function view(route){
+  const [app,key]=route.split('/');
+  if(key)return detail(app,key,(app==='projects'?projects:services)[key]);
+  switch(app){
+    case 'finder':return headings('Studio desktop','Open a folder to explore VRYKS and its work.')+'<div class="list">'+entry('services','Marketing services','Channel plans, creative and campaigns')+entry('projects','Projects','Five selected studio projects')+entry('notes','Studio Notes','How we approach an engagement','document')+entry('contact','Contact Card','Send a project brief','contact')+'</div>';
+    case 'services':return folderGrid('services',services,'Marketing services');
+    case 'projects':return folderGrid('projects',projects,'Selected projects');
+    case 'notes':return '<img class="note-mark" src="assets/v-mark.png" alt="VRYKS studio mark">'+headings('Studio Notes','VRYKS is an independent creative and media studio based in India, working with brands across time zones.')+'<h3>Start with the decision</h3><p>What should someone do after they see the work? Visit a store, try a product, book a call? That answer guides the audience, the message and where we put it.</p><h3>Make the whole journey feel connected</h3><p>We bring strategy, design, technology and production together. The promise in an ad should carry through to the landing page, the product and the follow-up email.</p><h3>Give us the starting point</h3><p>A goal, an audience and a launch date are enough to begin a conversation. If you already have campaign assets or customer research, bring those too.</p>'+cta('contact','Start a project brief');
+    case 'contact':return headings('Contact Card','Tell us what you’re launching, who it’s for and what success would look like. We’ll use that to shape the first conversation.')+'<a class="contact-email" href="mailto:contact@vryks.com">contact@vryks.com</a><form class="brief-form"><label>Brand or company<input name="brand" required autocomplete="organization" maxlength="120"></label><label>Project brief<textarea name="brief" required maxlength="2000" placeholder="Your audience, goal and timeline"></textarea></label><button type="submit" class="action-button">Open email draft</button></form>';
+    case 'settings':return headings('Appearance','Choose how the studio desktop looks on this device.')+'<div class="settings-list">'+['dark','light'].map(v=>'<button class="settings-option" data-theme-choice="'+v+'" aria-pressed="'+(v===document.documentElement.dataset.theme)+'"><div class="theme-preview '+v+'"></div>'+v[0].toUpperCase()+v.slice(1)+'</button>').join('')+'</div>';
+    case 'help':return headings('Desktop guide','Open the top notch to browse the studio, or reveal the dock at the bottom of the desktop.')+'<h3>Find your way around</h3><p>Finder shows the studio folders. Search by project or service from the magnifying glass in the top bar, or press ⌘K or Ctrl+K.</p><h3>Arrange your window</h3><p>Drag the title bar to move a window. The red control closes it, yellow minimizes it to the dock, and green changes its size. Press Escape to return to the desktop.</p>';
+  }
+}
+function valid(route){
+  const [app,key,...rest]=route.split('/');
+  if(rest.length)return false;
+  if(!key)return Object.hasOwn(apps,app)||app==='help';
+  return (app==='projects'&&Object.hasOwn(projects,key))||(app==='services'&&Object.hasOwn(services,key));
+}
+
+const $ = selector => document.querySelector(selector);
+const panel = $('#app-window'), content = $('#window-content'), pop = $('#menu-pop');
+const searchLayer = $('#search-layer'), dock = $('#dock'), edge = $('#dock-edge');
+const notch = $('#notch'), nav = $('#studio-nav'), hero = $('.hero');
+const draft = {brand:'', brief:''};
+const storage = {get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const pointerFine = matchMedia('(hover:hover) and (pointer:fine)');
+const ease = 'cubic-bezier(.23,1,.32,1)';
+const trail = [];
+let cursor=-1, current='', minimized='', menuTrigger=null, searchTrigger=null, lastTrigger=null;
+let panelMotion=null, dockTimer=0, clockTimer=0;
+
+function folderGrid(group,items,label) {
+  return '<div class="folder-group">'+label+'</div><div class="project-grid">'+Object.entries(items).map(([id,item])=>
+    '<button class="project-tile" data-app="'+group+'/'+id+'"><i class="project-icon">'+artwork('folder')+'</i><strong>'+item.name+'</strong><small>'+item.tag+'</small></button>'
+  ).join('')+'</div>';
+}
+function clock() {
+  const date=new Date(), digits=v=>String(v).padStart(2,'0');
+  $('#clock').textContent=digits(date.getHours())+':'+digits(date.getMinutes());
+  $('#clock').dateTime=$('#clock').textContent;
+  clearTimeout(clockTimer);
+  clockTimer=setTimeout(clock,60000-date.getSeconds()*1000-date.getMilliseconds()+30);
+}
+function finishBoot() {
+  if(!document.documentElement.classList.contains('starting'))return;
+  document.documentElement.classList.remove('starting');
+  try{sessionStorage.setItem('vryks-started','1')}catch{}
+}
+function boot() {
+  if(!document.documentElement.classList.contains('starting'))return;
+  const ready=$('.wallpaper').decode?.().catch(()=>{}) || Promise.resolve();
+  Promise.race([Promise.all([ready,new Promise(resolve=>setTimeout(resolve,720))]),new Promise(resolve=>setTimeout(resolve,1300))]).then(finishBoot);
+  $('.boot').addEventListener('pointerdown',finishBoot,{once:true});
+}
+function theme(value) {
+  document.documentElement.dataset.theme=value;
+  const control=$('.appearance'),other=value==='dark'?'light':'dark';
+  control.innerHTML='<i>'+symbol(value==='dark'?'moon':'sun')+'</i>';
+  control.title='Switch to '+other+' appearance';
+  control.setAttribute('aria-label',control.title);
+  if(current==='settings')render(current,false);
+}
+function setTheme(value) {storage.set('vryks-appearance',value);theme(value)}
+function toggleNav(open) {
+  $('.notch-area').classList.toggle('open',open); nav.inert=!open;
+  notch.setAttribute('aria-expanded',String(open));
+  notch.setAttribute('aria-label',(open?'Close':'Open')+' studio navigation');
+  if(open){closeMenu();showDock(false)}
+}
+function resetMagnification(){
+  for(const b of dock.children)if(b.tagName==='BUTTON')b.removeAttribute('style');
+}
+function showDock(open){
+  clearTimeout(dockTimer);
+  edge.classList.toggle('visible',open); dock.inert=!open;
+  $('.dock-handle').setAttribute('aria-expanded',String(open));
+  $('.dock-handle').setAttribute('aria-label',open?'Hide dock':'Show dock');
+  if(!open)resetMagnification();
+}
+function retractDock(){
+  clearTimeout(dockTimer);
+  dockTimer=setTimeout(()=>{if(!edge.matches(':hover')&&!edge.contains(document.activeElement))showDock(false)},420);
+}
+function launchMotion(button) {
+  if(!button||reduced.matches)return;
+  const art=button.querySelector('svg');
+  if(art)art.animate([{transform:'translateY(0)'},{transform:'translateY(-8px)',offset:.38},{transform:'translateY(0)'}],{duration:280,easing:ease});
+}
+let frame=0,pointerX=0;
+dock.addEventListener('pointermove',event=>{
+  if(!pointerFine.matches||reduced.matches)return;
+  pointerX=event.clientX;
+  if(frame)return;
+  frame=requestAnimationFrame(()=>{
+    frame=0;if(dock.inert||!dock.matches(':hover'))return;
+    const buttons=[...dock.querySelectorAll('button')];
+    const centers=buttons.map(b=>{const r=b.getBoundingClientRect();return r.x+r.width/2});
+    buttons.forEach((b,i)=>{
+      const distance=Math.min(1,Math.abs(pointerX-centers[i])/92);
+      const weight=(1+Math.cos(distance*Math.PI))/2;
+      b.style.setProperty('--magnify',(1+weight*.34).toFixed(3));
+      b.style.setProperty('--lift',(-weight*7).toFixed(2)+'px');
+      b.style.setProperty('--spread',((centers[i]<pointerX?-1:1)*Math.sin(distance*Math.PI)*7).toFixed(2)+'px');
+    });
+  });
+});
+dock.addEventListener('pointerleave',resetMagnification);
+edge.addEventListener('pointerenter',()=>{if(pointerFine.matches)showDock(true)});
+edge.addEventListener('pointerleave',retractDock);
+edge.addEventListener('focusout',retractDock);
+$('.dock-handle').addEventListener('click',()=>{showDock(!edge.classList.contains('visible')||pointerFine.matches);if(!dock.inert)dock.querySelector('button').focus()});
+notch.addEventListener('click',()=>toggleNav(nav.inert));
+
+function render(route,focus=true) {
+  const wasHidden=panel.hidden, [app,key]=route.split('/');
+  panelMotion?.cancel();panelMotion=null;
+  current=route;panel.hidden=false;hero.inert=true;
+  $('#window-title').textContent=key?(app==='services'?services:projects)[key].name:apps[app]?.label||'Desktop guide';
+  content.innerHTML=view(route);content.scrollTop=0;
+  if(route==='contact')for(const field of content.querySelectorAll('[name]'))field.value=draft[field.name];
+  for(const b of document.querySelectorAll('.sidebar button,.dock button,.notch-nav button')){
+    const active=b.dataset.app===app;b.classList.toggle('current',active);b.classList.toggle('running',active);
+    if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  }
+  $('[data-action="back"]').disabled=cursor<=0&&!key;
+  $('[data-action="forward"]').disabled=cursor>=trail.length-1;
+  if(wasHidden&&!reduced.matches){
+    panelMotion=panel.animate([{opacity:0,scale:'.965',translate:'0 7px'},{opacity:1,scale:'1',translate:'0 0'}],{duration:205,easing:ease});
+  }
+  if(focus)content.focus({preventScroll:true});
+}
+function record(route) {
+  if(trail[cursor]===route)return;
+  trail.splice(cursor+1);trail.push(route);cursor=trail.length-1;
+}
+function navigate(route,{restore=false,recordVisit=true}={}) {
+  if(restore&&route===minimized.split('/')[0])route=minimized;
+  if(!valid(route))return;
+  if(!current)lastTrigger=document.activeElement;
+  minimized='';toggleNav(false);closeMenu();closeSearch(false);
+  if(recordVisit)record(route);
+  if(location.hash.slice(1)!==route)history.pushState(null,'','#'+route);
+  render(route);
+}
+function syncRoute() {
+  const route=location.hash.slice(1);
+  if(route&&valid(route)){record(route);render(route);return}
+  panelMotion?.cancel();panel.hidden=true;current='';hero.inert=false;
+}
+function step(direction) {
+  const next=cursor+direction;
+  if(next<0&&direction<0&&current.includes('/')){navigate(current.split('/')[0]);return}
+  if(next<0||next>=trail.length)return;
+  cursor=next;navigate(trail[cursor],{recordVisit:false});
+}
+function home(minimize=false) {
+  if(!current)return;
+  minimized=minimize?current:'';
+  if(!minimize)for(const b of document.querySelectorAll('.dock .running,.notch-nav .running'))b.classList.remove('running');
+  current='';hero.inert=false;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(minimize)showDock(true);
+  const finish=()=>{
+    if(current)return;
+    panel.hidden=true;
+    if(!minimize){panel.classList.remove('max');panel.removeAttribute('style')}
+    if(lastTrigger?.isConnected&&!lastTrigger.closest('[inert],[hidden]'))lastTrigger.focus({preventScroll:true});
+    else $('.explore').focus({preventScroll:true});
+    if(minimize)retractDock();
+  };
+  panelMotion?.cancel();
+  if(reduced.matches){finish();return}
+  panelMotion=panel.animate([{opacity:1,scale:'1',translate:'0 0'},{opacity:0,scale:minimize?'.90':'.98',translate:minimize?'0 45px':'0 5px'}],{duration:minimize?200:135,easing:ease});
+  panelMotion.onfinish=finish;
+}
+function closeMenu(restore=false) {
+  if(pop.hidden)return;
+  pop.hidden=true;
+  if(restore&&menuTrigger?.isConnected&&!menuTrigger.closest('[inert]'))menuTrigger.focus({preventScroll:true});
+}
+function contextMenu(x,y,target,focus=true) {
+  closeSearch(false);closeMenu();
+  const item=target.closest('[data-app]')?.dataset.app;
+  const name=item?.includes('/')?(item.startsWith('projects/')?projects:services)[item.split('/')[1]]?.name:apps[item]?.label;
+  const options=[];
+  if(item&&name)options.push(['Open '+name,'folder-line',item],null);
+  if(minimized)options.push(['Restore window','desktop',minimized],null);
+  options.push(['Explore services','grid','services'],['Open projects','folder-line','projects'],['New project brief','mail','contact'],null,['Search studio…','search','!search','⌘ K'],['Switch appearance','sun','!theme']);
+  if(current)options.push(null,['Show desktop','desktop','!close']);
+  menuTrigger=target.closest('button')||$('.explore');
+  pop.innerHTML=options.map(o=>o?'<button role="menuitem" '+(o[2][0]==='!'?'data-action="'+o[2].slice(1):'data-app="'+o[2])+'"><i>'+symbol(o[1])+'</i>'+o[0]+(o[3]?'<kbd>'+o[3]+'</kbd>':'')+'</button>':'<div role="separator"></div>').join('');
+  toggleNav(false);pop.hidden=false;
+  const left=Math.max(6,Math.min(x,innerWidth-pop.offsetWidth-6)),top=Math.max(6,Math.min(y,innerHeight-pop.offsetHeight-6));
+  pop.style.left=left+'px';pop.style.top=top+'px';
+  pop.style.setProperty('--origin-x',Math.max(0,x-left)+'px');pop.style.setProperty('--origin-y',Math.max(0,y-top)+'px');
+  if(focus)pop.querySelector('button').focus({preventScroll:true});
+  if(!reduced.matches)pop.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'scale(1)'}],{duration:125,easing:ease});
+}
+document.addEventListener('contextmenu',e=>{
+  if(e.target.closest('input,textarea,a,.spotlight')||window.getSelection()?.toString())return;
+  e.preventDefault();contextMenu(e.clientX,e.clientY,e.target);
+});
+const searchable=[...Object.entries(apps).map(([id,a])=>[id,a.label,'App']),...Object.entries(services).map(([id,s])=>['services/'+id,s.name,s.tag]),...Object.entries(projects).map(([id,p])=>['projects/'+id,p.name,p.tag])];
+function results(){
+  const query=$('#search-field').value.trim().toLowerCase();
+  const found=searchable.filter(([,s,t])=>(s+' '+t).toLowerCase().includes(query));
+  $('#results').innerHTML=found.map(([r,s,t])=>'<button class="result" data-app="'+r+'">'+s+'<small>'+t+'</small></button>').join('')||'<p class="empty">No matching services or projects.</p>';
+}
+function openSearch(){closeMenu();toggleNav(false);searchTrigger=document.activeElement;searchLayer.hidden=false;$('#search-field').value='';results();$('#search-field').focus()}
+function closeSearch(focus=true){if(searchLayer.hidden)return;searchLayer.hidden=true;if(focus&&searchTrigger?.isConnected)searchTrigger.focus()}
+function handleAction(id,button) {
+  if(id==='menu'){const r=button.getBoundingClientRect();contextMenu(r.right-230,r.bottom+4,button);return}
+  closeMenu();
+  switch(id){
+    case 'theme':setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');break;
+    case 'search':openSearch();break;
+    case 'exit-search':closeSearch();break;
+    case 'close':home();break;
+    case 'minimize':home(true);break;
+    case 'zoom':panel.classList.toggle('max');break;
+    case 'back':step(-1);break;
+    case 'forward':step(1);break;
+  }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!e.target.closest('.notch-area'))toggleNav(false);
+  if(!e.target.closest('.dock-edge')&&!dock.inert)showDock(false);
+  if(!e.target.closest('.menu-pop')&&b?.dataset.action!=='menu')closeMenu();
+  if(b?.dataset.app){
+    const isDock=!!b.closest('#dock');
+    if(isDock)launchMotion(b);
+    navigate(b.dataset.app,{restore:isDock||!!b.closest('#studio-nav')});
+    if(isDock)retractDock();
+  }
+  if(b?.dataset.action)handleAction(b.dataset.action,b);
+  if(b?.dataset.themeChoice)setTheme(b.dataset.themeChoice);
+  if(e.target===searchLayer)closeSearch();
+});
+document.addEventListener('input',e=>{if(e.target.closest('.brief-form'))draft[e.target.name]=e.target.value});
+document.addEventListener('submit',e=>{
+  if(!e.target.matches('.brief-form'))return;
+  e.preventDefault();
+  const data=new FormData(e.target),brand=data.get('brand').trim(),brief=data.get('brief').trim();
+  if(!brand||!brief)return;
+  location.href='mailto:contact@vryks.com?subject='+encodeURIComponent('Marketing project brief — '+brand)+'&body='+encodeURIComponent('Hello VRYKS,\n\n'+brief+'\n\n'+brand);
+});
+document.addEventListener('keydown',e=>{
+  finishBoot();
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(searchLayer.hidden)openSearch();else closeSearch();return}
+  if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){
+    if(e.target.closest('input,textarea,a'))return;
+    e.preventDefault();const r=e.target.getBoundingClientRect();contextMenu(Math.min(r.left+12,innerWidth-20),Math.min(r.top+18,innerHeight-20),e.target);return;
+  }
+  if(e.key==='Escape'){
+    if(!searchLayer.hidden)closeSearch();else if(!pop.hidden)closeMenu(true);else if(!nav.inert){toggleNav(false);notch.focus()}else if(!dock.inert){showDock(false);$('.explore').focus()}else home();
+    return;
+  }
+  if(!pop.hidden&&['ArrowDown','ArrowUp','Home','End','Tab'].includes(e.key)){
+    if(e.key==='Tab'){closeMenu(true);return}
+    e.preventDefault();const nodes=[...pop.querySelectorAll('button')],i=nodes.indexOf(document.activeElement);
+    const next=e.key==='Home'?0:e.key==='End'?nodes.length-1:(i+(e.key==='ArrowDown'?1:-1)+nodes.length)%nodes.length;
+    nodes[next].focus();return;
+  }
+  if(!searchLayer.hidden){
+    if(e.key==='Enter'&&e.target===$('#search-field')){const b=$('.result');if(b)navigate(b.dataset.app)}
+    if(e.key==='Tab'){
+      const nodes=[...searchLayer.querySelectorAll('input,button')],first=nodes[0],last=nodes.at(-1);
+      if(e.shiftKey&&e.target===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus()}
+    }
+  }
+});
+$('#search-field').addEventListener('input',results);
+const handle=$('#window-handle');
+let drag=null;
+handle.addEventListener('pointerdown',e=>{
+  if(drag||e.target.closest('button')||panel.classList.contains('max')||innerWidth<=650||e.button!==0)return;
+  const r=panel.getBoundingClientRect();
+  drag={x:e.clientX-r.left,y:e.clientY-r.top,width:r.width,height:r.height};
+  panel.style.left='0';panel.style.top='0';panel.style.transform='translate3d('+r.left+'px,'+r.top+'px,0)';
+  handle.setPointerCapture(e.pointerId);
+});
+handle.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const x=Math.min(Math.max(0,e.clientX-drag.x),Math.max(0,innerWidth-drag.width));
+  const y=Math.min(Math.max(42,e.clientY-drag.y),Math.max(42,innerHeight-drag.height));
+  panel.style.transform='translate3d('+x+'px,'+y+'px,0)';
+});
+handle.addEventListener('lostpointercapture',()=>drag=null);
+handle.addEventListener('dblclick',e=>{if(!e.target.closest('button'))handleAction('zoom')});
+window.addEventListener('hashchange',syncRoute);
+window.addEventListener('resize',()=>{panel.removeAttribute('style');closeMenu()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock()});
+const ambient={
+  el:null,playing:false,current:0,duration:0,
+  fmt:s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},
+  audio(){
+    if(this.el)return this.el;
+    const a=new Audio('assets/bg.mp3');
+    a.loop=true;a.volume=.55;a.preload='metadata';
+    a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration)){this.duration=a.duration;updateNotchAudio()}});
+    a.addEventListener('timeupdate',()=>{if(Math.floor(a.currentTime)!==Math.floor(this.current)){this.current=a.currentTime;updateNotchAudio()}});
+    a.addEventListener('play',()=>{this.playing=true;notch.classList.add('playing');updateNotchAudio()});
+    a.addEventListener('pause',()=>{this.playing=false;notch.classList.remove('playing');updateNotchAudio()});
+    return this.el=a;
+  },
+  toggle(){const a=this.audio();if(a.paused)a.play().catch(()=>{this.playing=false;updateNotchAudio()});else a.pause()},
+  restart(){const a=this.audio();a.currentTime=0;this.current=0;updateNotchAudio()},
+  seek(r){const a=this.audio();if(!isFinite(a.duration))return;a.currentTime=Math.min(1,Math.max(0,r))*a.duration;this.current=a.currentTime;updateNotchAudio()}
+};
+let notchTab='nudge',notchDay=0;
+function updateNotchAudio(){
+  const fill=$('#nudge-fill'),cur=$('#nudge-cur'),dur=$('#nudge-dur'),play=$('#nudge-play'),eq=$('#nudge-eq'),pill=$('#nudge-pill-time');
+  const pct=ambient.duration?Math.min(100,(ambient.current/ambient.duration)*100):0;
+  if(fill)fill.style.transform='scaleX('+(pct/100)+')';
+  if(cur)cur.textContent=ambient.fmt(ambient.current);
+  if(dur)dur.textContent=ambient.fmt(ambient.duration);
+  if(play){play.textContent=ambient.playing?'⏸':'▶';play.setAttribute('aria-label',ambient.playing?'Pause':'Play')}
+  if(eq)eq.style.display=ambient.playing?'inline-flex':'none';
+  if(pill)pill.textContent=ambient.playing?ambient.fmt(ambient.current):new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function renderNotch(){
+  const now=new Date();
+  const days=[0,1,2,3,4].map(o=>{
+    const d=new Date(now.getTime()+o*86400000);
+    return '<button type="button" class="nudge-day" data-nudge-day="'+o+'" aria-pressed="'+(notchDay===o)+'"><span class="nudge-day__dow">'+d.toLocaleDateString('en-US',{weekday:'short'}).slice(0,2)+'</span><span>'+d.getDate()+'</span></button>';
+  }).join('');
+  const appsHtml='<div class="notch-apps">'+Object.entries(apps).map(([id,a])=>'<button data-app="'+id+'">'+artwork(a.art)+'<span>'+a.label+'</span></button>').join('')+'</div>';
+  const nudgeHtml='<div class="nudge-drawer">'
+    +'<div class="nudge-card">'
+      +'<div class="nudge-track">'
+        +'<div class="nudge-track__art"><img src="assets/notch-cover.webp" alt=""></div>'
+        +'<div class="nudge-track__meta">'
+          +'<div class="nudge-track__title">Studio ambience <span class="nudge-eq" id="nudge-eq" style="display:'+(ambient.playing?'inline-flex':'none')+'"><span></span><span></span><span></span></span></div>'
+          +'<div class="nudge-track__sub">Recorded for this site</div>'
+          +'<div class="nudge-track__controls">'
+            +'<button type="button" class="nudge-bare" data-nudge="restart" aria-label="Restart track">↺</button>'
+            +'<button type="button" class="nudge-bare" id="nudge-play" data-nudge="toggle" aria-label="'+(ambient.playing?'Pause':'Play')+'">'+(ambient.playing?'⏸':'▶')+'</button>'
+          +'</div>'
+        +'</div>'
+      +'</div>'
+      +'<div class="nudge-scrub">'
+        +'<span id="nudge-cur">'+ambient.fmt(ambient.current)+'</span>'
+        +'<div class="nudge-scrub__bar" id="nudge-scrub" role="slider" aria-label="Seek" tabindex="0"><div class="nudge-scrub__fill" id="nudge-fill"></div></div>'
+        +'<span id="nudge-dur">'+ambient.fmt(ambient.duration)+'</span>'
+      +'</div>'
+    +'</div>'
+    +'<div class="nudge-col">'
+      +'<div class="nudge-card">'
+        +'<div class="nudge-cal__head"><span>'+now.toLocaleDateString('en-US',{month:'short',year:'numeric'})+'</span><span>'+now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false})+'</span></div>'
+        +'<div class="nudge-cal__days">'+days+'</div>'
+      +'</div>'
+      +'<button type="button" class="nudge-row" data-app="contact"><span>30-minute working session</span><span>↗</span></button>'
+    +'</div>'
+    +'<button type="button" class="nudge-pod" data-app="contact">'
+      +'<span>↗</span>'
+      +'<div><div class="nudge-pod__title">Book a call</div><div class="nudge-pod__sub">Reply within 24h</div></div>'
+    +'</button>'
+  +'</div>';
+  nav.innerHTML='<div class="notch-bar">'
+    +'<div class="notch-tabs">'
+      +'<button type="button" class="notch-tab" data-notch-tab="nudge" aria-pressed="'+(notchTab==='nudge')+'">Nudge</button>'
+      +'<button type="button" class="notch-tab" data-notch-tab="apps" aria-pressed="'+(notchTab==='apps')+'">Apps</button>'
+    +'</div>'
+    +'<button type="button" class="notch-pill-btn" data-nudge="toggle"><img src="assets/notch-cover.webp" alt=""><span id="nudge-pill-time">'+(ambient.playing?ambient.fmt(ambient.current):now.toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'</span></button>'
+  +'</div>'+(notchTab==='nudge'?nudgeHtml:appsHtml);
+  updateNotchAudio();
+}
+nav.addEventListener('click',e=>{
+  const tab=e.target.closest('[data-notch-tab]');
+  if(tab){notchTab=tab.dataset.notchTab;renderNotch();return}
+  const day=e.target.closest('[data-nudge-day]');
+  if(day){notchDay=+day.dataset.nudgeDay;renderNotch();return}
+  const act=e.target.closest('[data-nudge]');
+  if(act){if(act.dataset.nudge==='toggle')ambient.toggle();else if(act.dataset.nudge==='restart')ambient.restart();return}
+  const scrub=e.target.closest('#nudge-scrub');
+  if(scrub){const r=scrub.getBoundingClientRect();ambient.seek((e.clientX-r.left)/r.width)}
+});
+function init(){
+  document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=symbol(el.dataset.icon));
+  renderNotch();
+  dock.innerHTML=Object.entries(apps).map(([id,a])=>'<button data-app="'+id+'" aria-label="'+a.label+'"><i class="dock-art">'+artwork(a.art)+'</i><span class="dock-tip">'+a.label+'</span></button>').join('');
+  $('.sidebar').innerHTML='<small>Favourites</small>'+Object.entries(apps).filter(([id])=>id!=='settings').map(([id,a])=>'<button data-app="'+id+'"><i>'+symbol(a.icon)+'</i>'+a.label+'</button>').join('');
+  theme(storage.get('vryks-appearance')==='light'?'light':'dark');clock();syncRoute();boot();
+}
+init();
