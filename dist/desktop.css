@@ -138,10 +138,13 @@ body::after { background:#182137; opacity:var(--tone); transition:opacity 240ms 
   background:linear-gradient(155deg,#e6e9ff49,#242b3a59);
   backdrop-filter:blur(22px) saturate(145%); -webkit-backdrop-filter:blur(22px) saturate(145%);
   box-shadow:inset 0 1px 1px #ffffff54,0 6px 25px #0e192d38;
-  opacity:0;visibility:hidden;transform:translate(-50%,8px) scale(.97);transform-origin:50% 100%;
-  transition:opacity 160ms var(--ease-out),transform 200ms var(--ease-out),visibility 200ms;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,22px) scale(.92);transform-origin:50% 100%;
+  transition:opacity 240ms cubic-bezier(.22,1,.36,1),transform 340ms cubic-bezier(.22,1,.36,1),visibility 0s linear 340ms;
 }
-.dock-edge.visible .dock {opacity:1;visibility:visible;transform:translate(-50%,0)}
+.dock-edge.visible .dock {
+  opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1);
+  transition:opacity 220ms cubic-bezier(.22,1,.36,1),transform 340ms cubic-bezier(.22,1,.36,1),visibility 0s linear 0s;
+}
 .dock button {position:relative;display:grid;place-items:center;width:clamp(37px,11vw,48px);height:clamp(37px,11vw,48px);padding:0}
 .dock-art {
   width:100%;height:100%;filter:drop-shadow(0 2px 2px #0004);transform-origin:50% 100%;
