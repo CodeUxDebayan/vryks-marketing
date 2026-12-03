@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#191b20">
+  <meta name="description" content="Open the VRYKS marketing desktop. Explore paid media, search, creator partnerships, email marketing and selected studio projects.">
+  <title>VRYKS — Marketing Studio</title>
+  <link rel="icon" href="assets/studio-mark.png">
+  <link rel="stylesheet" href="desktop.css">
+  <script defer src="icons.js"></script>
+  <script defer src="desktop.js"></script>
+</head>
+<body>
+  <div class="wallpaper" aria-hidden="true"></div>
+  <header class="menubar">
+    <nav class="app-menu" aria-label="Desktop menu">
+      <button class="apple" data-menu="Studio" aria-label="Studio menu"><i data-icon="apple"></i></button>
+      <button class="app-name" data-menu="Finder">Finder</button>
+      <button class="menu-text" data-menu="File">File</button>
+      <button class="menu-text" data-menu="View">View</button>
+      <button class="menu-text" data-menu="Go">Go</button>
+      <button class="menu-text" data-menu="Window">Window</button>
+      <button class="menu-text" data-menu="Help">Help</button>
+    </nav>
+    <div class="system-tray">
+      <button class="appearance" data-action="theme" aria-label="Switch to light appearance"><i data-icon="moon"></i><span>Dark</span></button>
+      <i class="tray-symbol wifi" data-icon="wifi" aria-hidden="true"></i>
+      <i class="tray-symbol battery" data-icon="battery" aria-hidden="true"></i>
+      <button data-action="search" aria-label="Search the studio"><i data-icon="search"></i></button>
+      <button data-app="settings" aria-label="Open appearance settings"><i data-icon="controls"></i></button>
+      <time id="menu-time"></time>
+    </div>
+  </header>
+  <main class="desktop" aria-label="VRYKS studio desktop">
+    <aside class="calendar" aria-label="Today's date">
+      <div class="calendar-date"><b id="day-name"></b><strong id="day-number"></strong><span>Studio calendar</span></div>
+      <div class="month"><b id="month-name"></b><div id="month-grid" aria-hidden="true"></div></div>
+    </aside>
+    <section class="hero" aria-labelledby="studio-title">
+      <h1 id="studio-title"><img src="assets/vryks-chrome.webp" alt="VRYKS"><span>Marketing Studio</span></h1>
+      <button class="explore" data-app="services"><i data-icon="folder-line"></i>Explore services</button>
+    </section>
+    <nav class="desktop-files" aria-label="Desktop files">
+      <button data-app="projects"><i class="file-art" data-art="folder"></i><span>Projects</span></button>
+      <button data-app="services"><i class="file-art" data-art="folder"></i><span>Services</span></button>
+      <button data-app="notes"><i class="file-art" data-art="document"></i><span>Studio Notes</span></button>
+      <button data-app="contact"><i class="file-art" data-art="contact"></i><span>Contact Card</span></button>
+    </nav>
+    <section class="app-window" id="app-window" aria-label="Studio window" hidden>
+      <header class="titlebar" id="window-handle">
+        <div class="traffic"><button data-action="close" aria-label="Close window">×</button><button data-action="minimize" aria-label="Minimize window">−</button><button data-action="zoom" aria-label="Zoom window">+</button></div>
+        <strong id="window-title">Finder</strong><button class="window-search" data-action="search" aria-label="Search the studio"><i data-icon="search"></i></button>
+      </header>
+      <div class="window-body"><nav class="sidebar" aria-label="Studio locations"></nav><article id="window-content" tabindex="-1"></article></div>
+    </section>
+    <div id="search-layer" class="search-layer" hidden>
+      <section class="spotlight" role="dialog" aria-modal="true" aria-label="Search the studio">
+        <div class="search-input"><i data-icon="search"></i><input id="search-field" type="search" autocomplete="off" placeholder="Search the studio" aria-label="Search services and projects"><button data-action="exit-search" aria-label="Close search">Esc</button></div><div id="results"></div>
+      </section>
+    </div>
+  </main>
+  <nav class="dock" aria-label="Studio apps" id="dock"></nav>
+  <div class="menu-pop" id="menu-pop" hidden></div>
+</body></html>
