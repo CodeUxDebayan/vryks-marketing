@@ -8,7 +8,9 @@
   --sheet: linear-gradient(137deg,#31323ddc,#20212bcd 65%,#23242ec9);
   --rail: linear-gradient(145deg,#1f2029b0,#10121b88);
   --popover: #242530eb; --field: #1517217d; --tone: .26;
+  --nudge-accent: #eaff00; --nudge-accent-ink: #0a0a0d;
   --ease-out: cubic-bezier(.23,1,.32,1);
+  --spring: cubic-bezier(.16,1,.3,1);
 }
 :root[data-theme=light] {
   color-scheme: light; --ink: #191c26; --muted: #48505f; --accent: #155599;
@@ -16,6 +18,7 @@
   --sheet: linear-gradient(137deg,#f5f7f9ca,#f0f1f5be 65%,#e6e9efb5);
   --rail: linear-gradient(145deg,#ffffff68,#dfe4ed70);
   --popover: #f3f4f7eb; --field: #ffffff8a; --tone: .05;
+  --nudge-accent: #155599; --nudge-accent-ink: #ffffff;
 }
 html,body { height:100%; margin:0; overflow:hidden }
 body { background:#344858; color:var(--ink) }
@@ -48,21 +51,24 @@ body::after { background:#182137; opacity:var(--tone); transition:opacity 240ms 
 .notch-handle { position:absolute; bottom:5px; height:2px; width:21px; border-radius:5px; background:#8d8d96 }
 .notch::after,.notch::before { pointer-events:none }
 .notch:active,.explore:active,.notch-nav button:active { scale:.97 }
-.notch-nav { position:absolute; top:31px; display:flex; flex-direction:column; gap:10px; width:min(540px,calc(100vw - 24px)); padding:12px 14px 14px; border:1px solid var(--edge); border-radius:26px; color:var(--ink); background:var(--popover); backdrop-filter:blur(28px) saturate(140%); -webkit-backdrop-filter:blur(28px) saturate(140%); box-shadow:inset 0 1px var(--inner),0 24px 56px #080b153d; transform-origin:50% 0; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-10px) scale(.95); transition:opacity 220ms cubic-bezier(.22,1,.36,1),transform 340ms cubic-bezier(.22,1,.36,1),visibility 0s linear 340ms }
-.notch-area.open .notch-nav { opacity:1; transform:none; visibility:visible; pointer-events:auto; transition:opacity 200ms cubic-bezier(.22,1,.36,1),transform 360ms cubic-bezier(.22,1,.36,1),visibility 0s linear 0s }
+.notch-nav { position:absolute; top:31px; display:flex; flex-direction:column; gap:10px; width:min(540px,calc(100vw - 24px)); padding:12px 14px 14px; border:1px solid var(--edge); border-radius:26px; color:var(--ink); background:var(--popover); backdrop-filter:blur(32px) saturate(145%); -webkit-backdrop-filter:blur(32px) saturate(145%); box-shadow:inset 0 1px var(--inner),0 28px 64px #0609144a,0 4px 16px #06091422; transform-origin:50% 0; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-10px) scale(.94); transition:opacity 200ms var(--ease-out),transform 320ms var(--spring),visibility 0s linear 320ms,background 320ms var(--ease-out),border-color 320ms var(--ease-out),color 320ms var(--ease-out) }
+.notch-area.open .notch-nav { opacity:1; transform:none; visibility:visible; pointer-events:auto; transition:opacity 220ms var(--ease-out),transform 380ms var(--spring),visibility 0s linear 0s,background 320ms var(--ease-out),border-color 320ms var(--ease-out),color 320ms var(--ease-out) }
 .notch-bar { display:flex; align-items:center; justify-content:space-between; gap:8px }
-.notch-tabs { position:relative; display:inline-flex; gap:4px; padding:3px; border-radius:999px; background:var(--hover); border:1px solid var(--edge) }
-.notch-tab { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:550; color:var(--muted); transition:color 180ms,background 180ms }
-.notch-tab[aria-pressed="true"] { color:var(--ink); background:var(--glass); box-shadow:0 1px 4px #0002 }
-.notch-pill-btn { display:inline-flex; align-items:center; gap:6px; padding:4px 10px 4px 5px; border-radius:999px; background:var(--hover); border:1px solid var(--edge); font-size:11px; font-weight:550; color:var(--ink); transition:background 160ms }
-.notch-pill-btn:hover { background:var(--glass) }
+.notch-tabs { position:relative; display:inline-grid; grid-template-columns:1fr 1fr; gap:0; padding:3px; border-radius:999px; background:var(--hover); border:1px solid var(--edge) }
+.notch-tabs__pill { position:absolute; top:3px; left:3px; bottom:3px; width:calc(50% - 3px); border-radius:999px; background:var(--selected); box-shadow:inset 0 1px 0 var(--inner),0 1px 4px #0002; transition:transform 280ms var(--spring); pointer-events:none }
+.notch-tabs[data-tab="apps"] .notch-tabs__pill { transform:translateX(100%) }
+.notch-tab { position:relative; z-index:1; display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:5px 13px; border-radius:999px; font-size:11.5px; font-weight:580; color:var(--muted); transition:color 180ms }
+.notch-tab[aria-pressed="true"] { color:var(--ink) }
+.notch-pill-btn { display:inline-flex; align-items:center; gap:6px; padding:4px 10px 4px 5px; border-radius:999px; background:var(--hover); border:1px solid var(--edge); font-size:11px; font-weight:580; color:var(--ink); transition:background 160ms,transform 140ms var(--ease-out) }
+.notch-pill-btn:hover { background:var(--selected) }
 .notch-pill-btn img { width:18px; height:18px; border-radius:5px; object-fit:cover }
-.notch-apps { display:flex; flex-wrap:wrap; justify-content:center; gap:4px }
-.notch-apps button { position:relative; display:grid; place-items:center; gap:5px; width:66px; padding:6px 2px; border-radius:13px; font-size:11px; white-space:nowrap; font-weight:550 }
-.notch-apps button svg { width:40px; height:40px; filter:drop-shadow(0 3px 4px #0002); transition:transform 160ms var(--ease-out) }
+.notch-apps { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; animation:nudge-in 260ms var(--spring) both }
+.notch-apps button { position:relative; display:grid; place-items:center; gap:5px; width:68px; padding:7px 2px; border-radius:13px; font-size:11px; white-space:nowrap; font-weight:550; transition:background 150ms }
+.notch-apps button svg { width:40px; height:40px; filter:drop-shadow(0 3px 4px #0002); transition:transform 180ms var(--spring) }
 .notch-apps button:hover,.notch-apps button.running { background:var(--hover) }
-.nudge-drawer { display:grid; grid-template-columns:1.25fr 1fr .78fr; gap:10px; align-items:stretch }
-.nudge-card { display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:11px; border-radius:18px; background:var(--hover); border:1px solid var(--edge) }
+.nudge-drawer { display:grid; grid-template-columns:1.25fr 1fr .78fr; gap:10px; align-items:stretch; animation:nudge-in 260ms var(--spring) both }
+@keyframes nudge-in { from { opacity:0; transform:translateY(5px) scale(.985) } to { opacity:1; transform:none } }
+.nudge-card { display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:11px; border-radius:18px; background:var(--hover); border:1px solid var(--edge); box-shadow:inset 0 1px 0 var(--inner) }
 .nudge-track { display:flex; align-items:center; gap:10px }
 .nudge-track__art { position:relative; width:46px; height:46px; flex-shrink:0; border-radius:11px; overflow:hidden; box-shadow:0 4px 12px #0003 }
 .nudge-track__art img { width:100%; height:100%; object-fit:cover; display:block }
@@ -70,26 +76,31 @@ body::after { background:#182137; opacity:var(--tone); transition:opacity 240ms 
 .nudge-track__title { display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .nudge-track__sub { font-size:11px; color:var(--muted); margin-top:1px }
 .nudge-track__controls { display:flex; align-items:center; gap:6px; margin-top:6px }
-.nudge-bare { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; color:var(--ink); background:var(--glass); border:1px solid var(--edge); transition:transform 140ms,background 160ms }
-.nudge-bare:hover { background:var(--hover); transform:scale(1.06) }
-.nudge-bare:active { transform:scale(.94) }
+.nudge-bare { display:grid; place-items:center; width:26px; height:26px; padding:6px; border-radius:50%; color:var(--ink); background:var(--selected); border:1px solid var(--edge); box-shadow:inset 0 1px 0 var(--inner); transition:transform 140ms var(--ease-out),background 160ms }
+.nudge-bare:hover { background:var(--hover); transform:scale(1.07) }
+.nudge-bare:active { transform:scale(.93) }
+.nudge-bare--play { background:var(--nudge-accent); color:var(--nudge-accent-ink); border-color:transparent }
+.nudge-bare--play:hover { background:var(--nudge-accent); opacity:.92 }
 .nudge-scrub { display:flex; align-items:center; gap:7px; font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums }
 .nudge-scrub__bar { position:relative; flex:1; height:4px; border-radius:999px; background:var(--edge); cursor:pointer; overflow:hidden }
-.nudge-scrub__fill { position:absolute; inset:0; background:#eaff00; transform-origin:0 50%; transform:scaleX(0); transition:transform 120ms linear }
+.nudge-scrub__fill { position:absolute; inset:0; background:var(--nudge-accent); transform-origin:0 50%; transform:scaleX(0); transition:transform 120ms linear }
 .nudge-eq { display:inline-flex; align-items:flex-end; gap:2px; height:11px }
-.nudge-eq span { width:2px; height:4px; border-radius:2px; background:#eaff00; animation:nudge-eq 780ms ease-in-out infinite alternate }
+.nudge-eq span { width:2px; height:4px; border-radius:2px; background:var(--nudge-accent); animation:nudge-eq 780ms ease-in-out infinite alternate }
 .nudge-eq span:nth-child(2) { animation-delay:180ms }
 .nudge-eq span:nth-child(3) { animation-delay:360ms }
 @keyframes nudge-eq { from { height:3px } to { height:11px } }
 .nudge-col { display:flex; flex-direction:column; gap:8px }
 .nudge-cal__head { display:flex; align-items:center; justify-content:space-between; font-size:11px; font-weight:600 }
 .nudge-cal__days { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:6px }
-.nudge-day { display:grid; place-items:center; gap:2px; padding:5px 2px; border-radius:10px; font-size:10.5px; color:var(--muted); transition:background 150ms,color 150ms }
-.nudge-day[aria-pressed="true"] { background:#eaff00; color:#0a0a0d; font-weight:650 }
+.nudge-day { display:grid; place-items:center; gap:2px; padding:5px 2px; border-radius:10px; font-size:10.5px; color:var(--muted); transition:background 160ms,color 160ms,transform 140ms }
+.nudge-day:hover { background:var(--selected); color:var(--ink) }
+.nudge-day[aria-pressed="true"] { background:var(--nudge-accent); color:var(--nudge-accent-ink); font-weight:650 }
 .nudge-day__dow { font-size:9px; text-transform:uppercase; opacity:.75 }
-.nudge-row { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 10px; border-radius:13px; background:var(--hover); border:1px solid var(--edge); font-size:11px; font-weight:550; text-align:left; transition:background 150ms }
-.nudge-row:hover,.nudge-pod:hover { background:var(--glass) }
-.nudge-pod { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; padding:11px; border-radius:18px; background:var(--hover); border:1px solid var(--edge); text-align:left; transition:background 150ms }
+.nudge-row { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 10px; border-radius:13px; background:var(--hover); border:1px solid var(--edge); box-shadow:inset 0 1px 0 var(--inner); font-size:11px; font-weight:550; text-align:left; transition:background 150ms,transform 160ms var(--ease-out) }
+.nudge-arrow,.nudge-pod__icon { display:inline-flex; width:14px; height:14px; flex:none; transition:transform 180ms var(--spring) }
+.nudge-row:hover,.nudge-pod:hover { background:var(--selected) }
+.nudge-row:hover .nudge-arrow,.nudge-pod:hover .nudge-pod__icon { transform:translate(2px,-2px) }
+.nudge-pod { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; padding:11px; border-radius:18px; background:var(--hover); border:1px solid var(--edge); box-shadow:inset 0 1px 0 var(--inner); text-align:left; transition:background 150ms,transform 160ms var(--ease-out) }
 .nudge-pod__title { font-size:12.5px; font-weight:650 }
 .nudge-pod__sub { font-size:10.5px; color:var(--muted) }
 .notch-eq { position:absolute; right:9px; top:50%; transform:translateY(-50%); display:none; align-items:flex-end; gap:1.5px; height:8px }
@@ -150,7 +161,7 @@ body::after { background:#182137; opacity:var(--tone); transition:opacity 240ms 
 .project-img { width:100%;max-height:205px;object-fit:contain;background:#16171c;border-radius:12px }.project-realtrip {object-fit:cover}.project-amata {background:white}.project-vivi {padding:12px}
 .note-mark {width:46px;height:46px;float:right}
 .contact-email {display:inline-block;margin-bottom:18px}.brief-form,.brief-form label {display:grid;gap:12px}.brief-form label {gap:5px;font-size:13px;font-weight:600}.brief-form input,.brief-form textarea {border:1px solid var(--edge);border-radius:9px;background:var(--field);color:var(--ink);padding:9px 11px;font:inherit;font-size:16px}.brief-form textarea {min-height:75px;resize:vertical}.brief-form button {justify-self:start}
-.settings-list {display:flex;flex-wrap:wrap;gap:16px}.settings-option {padding:7px;border:1px solid var(--edge);border-radius:13px;font-size:14px}.settings-option[aria-pressed=true] {outline:2px solid var(--accent)}.theme-preview {width:106px;height:66px;border-radius:8px;margin-bottom:7px;background:center/cover url(assets/coast.jpg)}.theme-preview.dark {background-image:linear-gradient(#161e3a66,#161e3a66),url(assets/coast.jpg)}
+.settings-list {display:flex;flex-wrap:wrap;gap:16px}.settings-option {padding:7px;border:1px solid var(--edge);border-radius:13px;font-size:14px;transition:background 160ms,outline-color 160ms}.settings-option[aria-pressed=true] {outline:2px solid var(--accent)}.theme-preview {width:106px;height:66px;border-radius:8px;margin-bottom:7px;background:center/cover url(assets/wallpaper-light.jpg)}.theme-preview.dark {background-image:url(assets/wallpaper-dark.jpg)}
 .menu-pop,.spotlight {color:var(--ink);background:var(--popover);border:1px solid var(--edge);box-shadow:inset 0 1px var(--inner),0 12px 32px #10142043,0 2px 5px #1112;backdrop-filter:blur(23px);-webkit-backdrop-filter:blur(23px)}
 .menu-pop {position:fixed;z-index:12;width:min(238px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:5px;border-radius:13px;transform-origin:var(--origin-x,0) var(--origin-y,0)}
 .menu-pop button {display:flex;align-items:center;gap:9px;width:100%;border-radius:7px;font-size:13px;line-height:19px;text-align:left;padding:5px 9px}
@@ -159,10 +170,10 @@ body::after { background:#182137; opacity:var(--tone); transition:opacity 240ms 
 .search-layer {position:fixed;inset:0;z-index:11;display:flex;justify-content:center;align-items:flex-start;padding:16vh 14px 0;background:#0002}
 .spotlight {width:min(530px,100%);border-radius:20px;overflow:hidden}.search-input {display:flex;gap:10px;align-items:center;padding:15px}.search-input i {width:22px;height:22px}.search-input input {width:100%;min-width:0;background:transparent;color:var(--ink);border:0;outline:0;font-size:20px}.search-input button {color:var(--muted);font-size:12px;border:1px solid var(--edge);border-radius:5px}
 #results {max-height:42vh;overflow:auto;padding:6px;border-top:1px solid var(--edge)}.result {display:block;width:100%;text-align:left;padding:8px 11px;border-radius:7px;font-size:15px}.result small {margin-left:8px;color:var(--muted)}.empty {padding:0 10px}
-@media(hover:hover) and (pointer:fine) { .explore:hover {background-color:#ffffff26;transform:translateY(-1px)} .notch-nav button:hover svg {transform:translateY(-2px) scale(1.06)} .notch:hover {transform:scaleX(1.05)} }
+@media(hover:hover) and (pointer:fine) { .explore:hover {background-color:#ffffff26;transform:translateY(-1px)} .notch-apps button:hover svg {transform:translateY(-2px) scale(1.06)} .notch:hover {transform:scaleX(1.05)} }
 @media(max-width:650px) {
   .menubar {padding:0 8px}.tray {gap:0}.tray button {width:31px}.notch {width:88px;height:22px}
-  .notch-nav {max-width:calc(100vw - 20px);gap:1px;padding:6px;border-radius:18px}.notch-nav button {width:clamp(42px,14vw,59px);font-size:10px}.notch-nav button svg {width:32px;height:32px}
+  .notch-nav {max-width:calc(100vw - 20px);padding:10px;border-radius:22px}.notch-apps button {width:clamp(54px,16vw,64px);font-size:10px}.notch-apps button svg {width:32px;height:32px}
   .clock {font-size:clamp(88px,22vw,140px)}.hero {padding-bottom:6vh;gap:20px}.wallpaper {object-position:65% center}
   .app-window,.app-window.max {inset:48px 7px max(10px,env(safe-area-inset-bottom))!important;width:auto;height:auto;transform:none!important;display:flex;flex-direction:column;border-radius:20px}
   .window-rail {flex:none;flex-direction:row;align-items:center;padding:0 6px;border-right:0;border-bottom:1px solid var(--edge)}

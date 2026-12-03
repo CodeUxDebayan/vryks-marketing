@@ -1,3 +1,5 @@
 node_modules
 out
+.vite
 .DS_Store
+*.local

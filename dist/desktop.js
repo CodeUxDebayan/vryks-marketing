@@ -156,7 +156,7 @@ function render(route,focus=true) {
   $('[data-action="back"]').disabled=cursor<=0&&!key;
   $('[data-action="forward"]').disabled=cursor>=trail.length-1;
   if(wasHidden&&!reduced.matches){
-    panelMotion=panel.animate([{opacity:0,scale:'.965',translate:'0 7px'},{opacity:1,scale:'1',translate:'0 0'}],{duration:205,easing:ease});
+    panelMotion=panel.animate([{opacity:0,scale:'.955',translate:'0 10px'},{opacity:1,scale:'1',translate:'0 0'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'});
   }
   if(focus)content.focus({preventScroll:true});
 }
@@ -201,7 +201,7 @@ function home(minimize=false) {
   };
   panelMotion?.cancel();
   if(reduced.matches){finish();return}
-  panelMotion=panel.animate([{opacity:1,scale:'1',translate:'0 0'},{opacity:0,scale:minimize?'.90':'.98',translate:minimize?'0 45px':'0 5px'}],{duration:minimize?200:135,easing:ease});
+  panelMotion=panel.animate([{opacity:1,scale:'1',translate:'0 0'},{opacity:0,scale:minimize?'.86':'.97',translate:minimize?'0 56px':'0 6px'}],{duration:minimize?230:160,easing:'cubic-bezier(.22,1,.36,1)'});
   panelMotion.onfinish=finish;
 }
 function closeMenu(restore=false) {
@@ -254,10 +254,11 @@ function handleAction(id,button) {
   }
 }
 document.addEventListener('click',e=>{
+  const path=e.composedPath();
   const b=e.target.closest('button');
-  if(!e.target.closest('.notch-area'))toggleNav(false);
-  if(!e.target.closest('.dock-edge')&&!dock.inert)showDock(false);
-  if(!e.target.closest('.menu-pop')&&b?.dataset.action!=='menu')closeMenu();
+  if(!path.includes($('.notch-area')))toggleNav(false);
+  if(!path.includes(edge)&&!dock.inert)showDock(false);
+  if(!path.includes(pop)&&b?.dataset.action!=='menu')closeMenu();
   if(b?.dataset.app){
     const isDock=!!b.closest('#dock');
     if(isDock)launchMotion(b);
@@ -339,6 +340,12 @@ const ambient={
   restart(){const a=this.audio();a.currentTime=0;this.current=0;updateNotchAudio()},
   seek(r){const a=this.audio();if(!isFinite(a.duration))return;a.currentTime=Math.min(1,Math.max(0,r))*a.duration;this.current=a.currentTime;updateNotchAudio()}
 };
+const ICONS={
+  play:'<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2a.7.7 0 0 1 1.06-.6l7.5 4.8a.7.7 0 0 1 0 1.2l-7.5 4.8a.7.7 0 0 1-1.06-.6V3.2Z"/></svg>',
+  pause:'<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.8" height="10" rx="1"/><rect x="9.2" y="3" width="2.8" height="10" rx="1"/></svg>',
+  restart:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 7.5A4.8 4.8 0 1 1 4.6 11.4"/><path d="M3.2 4.2v3.3h3.3"/></svg>',
+  arrow:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5"/><path d="M6 4.5h5.5V10"/></svg>'
+};
 let notchTab='nudge',notchDay=0;
 function updateNotchAudio(){
   const fill=$('#nudge-fill'),cur=$('#nudge-cur'),dur=$('#nudge-dur'),play=$('#nudge-play'),eq=$('#nudge-eq'),pill=$('#nudge-pill-time');
@@ -346,7 +353,7 @@ function updateNotchAudio(){
   if(fill)fill.style.transform='scaleX('+(pct/100)+')';
   if(cur)cur.textContent=ambient.fmt(ambient.current);
   if(dur)dur.textContent=ambient.fmt(ambient.duration);
-  if(play){play.textContent=ambient.playing?'⏸':'▶';play.setAttribute('aria-label',ambient.playing?'Pause':'Play')}
+  if(play){play.innerHTML=ambient.playing?ICONS.pause:ICONS.play;play.setAttribute('aria-label',ambient.playing?'Pause':'Play')}
   if(eq)eq.style.display=ambient.playing?'inline-flex':'none';
   if(pill)pill.textContent=ambient.playing?ambient.fmt(ambient.current):new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
 }
@@ -365,14 +372,14 @@ function renderNotch(){
           +'<div class="nudge-track__title">Studio ambience <span class="nudge-eq" id="nudge-eq" style="display:'+(ambient.playing?'inline-flex':'none')+'"><span></span><span></span><span></span></span></div>'
           +'<div class="nudge-track__sub">Recorded for this site</div>'
           +'<div class="nudge-track__controls">'
-            +'<button type="button" class="nudge-bare" data-nudge="restart" aria-label="Restart track">↺</button>'
-            +'<button type="button" class="nudge-bare" id="nudge-play" data-nudge="toggle" aria-label="'+(ambient.playing?'Pause':'Play')+'">'+(ambient.playing?'⏸':'▶')+'</button>'
+            +'<button type="button" class="nudge-bare" data-nudge="restart" aria-label="Restart track">'+ICONS.restart+'</button>'
+            +'<button type="button" class="nudge-bare nudge-bare--play" id="nudge-play" data-nudge="toggle" aria-label="'+(ambient.playing?'Pause':'Play')+'">'+(ambient.playing?ICONS.pause:ICONS.play)+'</button>'
           +'</div>'
         +'</div>'
       +'</div>'
       +'<div class="nudge-scrub">'
         +'<span id="nudge-cur">'+ambient.fmt(ambient.current)+'</span>'
-        +'<div class="nudge-scrub__bar" id="nudge-scrub" role="slider" aria-label="Seek" tabindex="0"><div class="nudge-scrub__fill" id="nudge-fill"></div></div>'
+        +'<div class="nudge-scrub__bar" id="nudge-scrub" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="nudge-scrub__fill" id="nudge-fill"></div></div>'
         +'<span id="nudge-dur">'+ambient.fmt(ambient.duration)+'</span>'
       +'</div>'
     +'</div>'
@@ -381,31 +388,32 @@ function renderNotch(){
         +'<div class="nudge-cal__head"><span>'+now.toLocaleDateString('en-US',{month:'short',year:'numeric'})+'</span><span>'+now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false})+'</span></div>'
         +'<div class="nudge-cal__days">'+days+'</div>'
       +'</div>'
-      +'<button type="button" class="nudge-row" data-app="contact"><span>30-minute working session</span><span>↗</span></button>'
+      +'<button type="button" class="nudge-row" data-app="contact"><span>30-minute working session</span><i class="nudge-arrow">'+ICONS.arrow+'</i></button>'
     +'</div>'
     +'<button type="button" class="nudge-pod" data-app="contact">'
-      +'<span>↗</span>'
+      +'<span class="nudge-pod__icon">'+ICONS.arrow+'</span>'
       +'<div><div class="nudge-pod__title">Book a call</div><div class="nudge-pod__sub">Reply within 24h</div></div>'
     +'</button>'
   +'</div>';
   nav.innerHTML='<div class="notch-bar">'
-    +'<div class="notch-tabs">'
+    +'<div class="notch-tabs" data-tab="'+notchTab+'">'
+      +'<span class="notch-tabs__pill" aria-hidden="true"></span>'
       +'<button type="button" class="notch-tab" data-notch-tab="nudge" aria-pressed="'+(notchTab==='nudge')+'">Nudge</button>'
       +'<button type="button" class="notch-tab" data-notch-tab="apps" aria-pressed="'+(notchTab==='apps')+'">Apps</button>'
     +'</div>'
-    +'<button type="button" class="notch-pill-btn" data-nudge="toggle"><img src="assets/notch-cover.webp" alt=""><span id="nudge-pill-time">'+(ambient.playing?ambient.fmt(ambient.current):now.toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'</span></button>'
+    +'<button type="button" class="notch-pill-btn" data-nudge="toggle" aria-label="Toggle studio ambience"><img src="assets/notch-cover.webp" alt=""><span id="nudge-pill-time">'+(ambient.playing?ambient.fmt(ambient.current):now.toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'</span></button>'
   +'</div>'+(notchTab==='nudge'?nudgeHtml:appsHtml);
   updateNotchAudio();
 }
 nav.addEventListener('click',e=>{
   const tab=e.target.closest('[data-notch-tab]');
-  if(tab){notchTab=tab.dataset.notchTab;renderNotch();return}
+  if(tab){e.stopPropagation();notchTab=tab.dataset.notchTab;renderNotch();return}
   const day=e.target.closest('[data-nudge-day]');
-  if(day){notchDay=+day.dataset.nudgeDay;renderNotch();return}
+  if(day){e.stopPropagation();notchDay=+day.dataset.nudgeDay;for(const d of nav.querySelectorAll('[data-nudge-day]'))d.setAttribute('aria-pressed',String(+d.dataset.nudgeDay===notchDay));return}
   const act=e.target.closest('[data-nudge]');
-  if(act){if(act.dataset.nudge==='toggle')ambient.toggle();else if(act.dataset.nudge==='restart')ambient.restart();return}
+  if(act){e.stopPropagation();if(act.dataset.nudge==='toggle')ambient.toggle();else if(act.dataset.nudge==='restart')ambient.restart();return}
   const scrub=e.target.closest('#nudge-scrub');
-  if(scrub){const r=scrub.getBoundingClientRect();ambient.seek((e.clientX-r.left)/r.width)}
+  if(scrub){e.stopPropagation();const r=scrub.getBoundingClientRect();ambient.seek((e.clientX-r.left)/r.width)}
 });
 function init(){
   document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=symbol(el.dataset.icon));
