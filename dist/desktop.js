@@ -322,9 +322,94 @@ handle.addEventListener('dblclick',e=>{if(!e.target.closest('button'))handleActi
 window.addEventListener('hashchange',syncRoute);
 window.addEventListener('resize',()=>{panel.removeAttribute('style');closeMenu()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock()});
+const ambient={
+  el:null,playing:false,current:0,duration:0,
+  fmt:s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},
+  audio(){
+    if(this.el)return this.el;
+    const a=new Audio('assets/bg.mp3');
+    a.loop=true;a.volume=.55;a.preload='metadata';
+    a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration)){this.duration=a.duration;updateNotchAudio()}});
+    a.addEventListener('timeupdate',()=>{if(Math.floor(a.currentTime)!==Math.floor(this.current)){this.current=a.currentTime;updateNotchAudio()}});
+    a.addEventListener('play',()=>{this.playing=true;notch.classList.add('playing');updateNotchAudio()});
+    a.addEventListener('pause',()=>{this.playing=false;notch.classList.remove('playing');updateNotchAudio()});
+    return this.el=a;
+  },
+  toggle(){const a=this.audio();if(a.paused)a.play().catch(()=>{this.playing=false;updateNotchAudio()});else a.pause()},
+  restart(){const a=this.audio();a.currentTime=0;this.current=0;updateNotchAudio()},
+  seek(r){const a=this.audio();if(!isFinite(a.duration))return;a.currentTime=Math.min(1,Math.max(0,r))*a.duration;this.current=a.currentTime;updateNotchAudio()}
+};
+let notchTab='nudge',notchDay=0;
+function updateNotchAudio(){
+  const fill=$('#nudge-fill'),cur=$('#nudge-cur'),dur=$('#nudge-dur'),play=$('#nudge-play'),eq=$('#nudge-eq'),pill=$('#nudge-pill-time');
+  const pct=ambient.duration?Math.min(100,(ambient.current/ambient.duration)*100):0;
+  if(fill)fill.style.transform='scaleX('+(pct/100)+')';
+  if(cur)cur.textContent=ambient.fmt(ambient.current);
+  if(dur)dur.textContent=ambient.fmt(ambient.duration);
+  if(play){play.textContent=ambient.playing?'⏸':'▶';play.setAttribute('aria-label',ambient.playing?'Pause':'Play')}
+  if(eq)eq.style.display=ambient.playing?'inline-flex':'none';
+  if(pill)pill.textContent=ambient.playing?ambient.fmt(ambient.current):new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function renderNotch(){
+  const now=new Date();
+  const days=[0,1,2,3,4].map(o=>{
+    const d=new Date(now.getTime()+o*86400000);
+    return '<button type="button" class="nudge-day" data-nudge-day="'+o+'" aria-pressed="'+(notchDay===o)+'"><span class="nudge-day__dow">'+d.toLocaleDateString('en-US',{weekday:'short'}).slice(0,2)+'</span><span>'+d.getDate()+'</span></button>';
+  }).join('');
+  const appsHtml='<div class="notch-apps">'+Object.entries(apps).map(([id,a])=>'<button data-app="'+id+'">'+artwork(a.art)+'<span>'+a.label+'</span></button>').join('')+'</div>';
+  const nudgeHtml='<div class="nudge-drawer">'
+    +'<div class="nudge-card">'
+      +'<div class="nudge-track">'
+        +'<div class="nudge-track__art"><img src="assets/notch-cover.webp" alt=""></div>'
+        +'<div class="nudge-track__meta">'
+          +'<div class="nudge-track__title">Studio ambience <span class="nudge-eq" id="nudge-eq" style="display:'+(ambient.playing?'inline-flex':'none')+'"><span></span><span></span><span></span></span></div>'
+          +'<div class="nudge-track__sub">Recorded for this site</div>'
+          +'<div class="nudge-track__controls">'
+            +'<button type="button" class="nudge-bare" data-nudge="restart" aria-label="Restart track">↺</button>'
+            +'<button type="button" class="nudge-bare" id="nudge-play" data-nudge="toggle" aria-label="'+(ambient.playing?'Pause':'Play')+'">'+(ambient.playing?'⏸':'▶')+'</button>'
+          +'</div>'
+        +'</div>'
+      +'</div>'
+      +'<div class="nudge-scrub">'
+        +'<span id="nudge-cur">'+ambient.fmt(ambient.current)+'</span>'
+        +'<div class="nudge-scrub__bar" id="nudge-scrub" role="slider" aria-label="Seek" tabindex="0"><div class="nudge-scrub__fill" id="nudge-fill"></div></div>'
+        +'<span id="nudge-dur">'+ambient.fmt(ambient.duration)+'</span>'
+      +'</div>'
+    +'</div>'
+    +'<div class="nudge-col">'
+      +'<div class="nudge-card">'
+        +'<div class="nudge-cal__head"><span>'+now.toLocaleDateString('en-US',{month:'short',year:'numeric'})+'</span><span>'+now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false})+'</span></div>'
+        +'<div class="nudge-cal__days">'+days+'</div>'
+      +'</div>'
+      +'<button type="button" class="nudge-row" data-app="contact"><span>30-minute working session</span><span>↗</span></button>'
+    +'</div>'
+    +'<button type="button" class="nudge-pod" data-app="contact">'
+      +'<span>↗</span>'
+      +'<div><div class="nudge-pod__title">Book a call</div><div class="nudge-pod__sub">Reply within 24h</div></div>'
+    +'</button>'
+  +'</div>';
+  nav.innerHTML='<div class="notch-bar">'
+    +'<div class="notch-tabs">'
+      +'<button type="button" class="notch-tab" data-notch-tab="nudge" aria-pressed="'+(notchTab==='nudge')+'">Nudge</button>'
+      +'<button type="button" class="notch-tab" data-notch-tab="apps" aria-pressed="'+(notchTab==='apps')+'">Apps</button>'
+    +'</div>'
+    +'<button type="button" class="notch-pill-btn" data-nudge="toggle"><img src="assets/notch-cover.webp" alt=""><span id="nudge-pill-time">'+(ambient.playing?ambient.fmt(ambient.current):now.toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'</span></button>'
+  +'</div>'+(notchTab==='nudge'?nudgeHtml:appsHtml);
+  updateNotchAudio();
+}
+nav.addEventListener('click',e=>{
+  const tab=e.target.closest('[data-notch-tab]');
+  if(tab){notchTab=tab.dataset.notchTab;renderNotch();return}
+  const day=e.target.closest('[data-nudge-day]');
+  if(day){notchDay=+day.dataset.nudgeDay;renderNotch();return}
+  const act=e.target.closest('[data-nudge]');
+  if(act){if(act.dataset.nudge==='toggle')ambient.toggle();else if(act.dataset.nudge==='restart')ambient.restart();return}
+  const scrub=e.target.closest('#nudge-scrub');
+  if(scrub){const r=scrub.getBoundingClientRect();ambient.seek((e.clientX-r.left)/r.width)}
+});
 function init(){
   document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=symbol(el.dataset.icon));
-  nav.innerHTML=Object.entries(apps).map(([id,a])=>'<button data-app="'+id+'">'+artwork(a.art)+'<span>'+a.label+'</span></button>').join('');
+  renderNotch();
   dock.innerHTML=Object.entries(apps).map(([id,a])=>'<button data-app="'+id+'" aria-label="'+a.label+'"><i class="dock-art">'+artwork(a.art)+'</i><span class="dock-tip">'+a.label+'</span></button>').join('');
   $('.sidebar').innerHTML='<small>Favourites</small>'+Object.entries(apps).filter(([id])=>id!=='settings').map(([id,a])=>'<button data-app="'+id+'"><i>'+symbol(a.icon)+'</i>'+a.label+'</button>').join('');
   theme(storage.get('vryks-appearance')==='light'?'light':'dark');clock();syncRoute();boot();

@@ -26,7 +26,10 @@ button:disabled { opacity:.34; cursor:default }
 i { display:inline-flex; align-items:center; justify-content:center; font-style:normal; flex:none }
 svg { display:block; width:100%; height:100% }
 [hidden] { display:none!important }
-.wallpaper { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 52%; pointer-events:none }
+.wallpaper { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 52%; pointer-events:none; transition:opacity 1.2s cubic-bezier(.4,0,.2,1) }
+.wallpaper-light { opacity:0 }
+html[data-theme="light"] .wallpaper-light { opacity:1 }
+html[data-theme="light"] .wallpaper-dark { opacity:0 }
 body::before,body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:1 }
 body::before { background:linear-gradient(180deg,#15182933 0%,transparent 18%,transparent 71%,#15152c33) }
 body::after { background:#182137; opacity:var(--tone); transition:opacity 240ms var(--ease-out) }
@@ -45,11 +48,56 @@ body::after { background:#182137; opacity:var(--tone); transition:opacity 240ms 
 .notch-handle { position:absolute; bottom:5px; height:2px; width:21px; border-radius:5px; background:#8d8d96 }
 .notch::after,.notch::before { pointer-events:none }
 .notch:active,.explore:active,.notch-nav button:active { scale:.97 }
-.notch-nav { position:absolute; top:31px; display:flex; gap:4px; padding:9px; border:1px solid var(--edge); border-radius:24px; color:var(--ink); background:var(--popover); backdrop-filter:blur(25px) saturate(125%); -webkit-backdrop-filter:blur(25px) saturate(125%); box-shadow:inset 0 1px var(--inner),0 14px 46px #080b152b; transform-origin:50% 0; opacity:0; visibility:hidden; transform:translateY(-7px) scale(.96); transition:opacity 160ms var(--ease-out),transform 200ms var(--ease-out),visibility 200ms }
-.notch-area.open .notch-nav { opacity:1; transform:none; visibility:visible }
-.notch-nav button { position:relative; display:grid; place-items:center; gap:5px; width:66px; padding:6px 2px; border-radius:13px; font-size:11px; white-space:nowrap; font-weight:550 }
-.notch-nav button svg { width:40px; height:40px; filter:drop-shadow(0 3px 4px #0002); transition:transform 160ms var(--ease-out) }
-.notch-nav button:hover,.notch-nav button.running { background:var(--hover) }
+.notch-nav { position:absolute; top:31px; display:flex; flex-direction:column; gap:10px; width:min(540px,calc(100vw - 24px)); padding:12px 14px 14px; border:1px solid var(--edge); border-radius:26px; color:var(--ink); background:var(--popover); backdrop-filter:blur(28px) saturate(140%); -webkit-backdrop-filter:blur(28px) saturate(140%); box-shadow:inset 0 1px var(--inner),0 24px 56px #080b153d; transform-origin:50% 0; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-10px) scale(.95); transition:opacity 220ms cubic-bezier(.22,1,.36,1),transform 340ms cubic-bezier(.22,1,.36,1),visibility 0s linear 340ms }
+.notch-area.open .notch-nav { opacity:1; transform:none; visibility:visible; pointer-events:auto; transition:opacity 200ms cubic-bezier(.22,1,.36,1),transform 360ms cubic-bezier(.22,1,.36,1),visibility 0s linear 0s }
+.notch-bar { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.notch-tabs { position:relative; display:inline-flex; gap:4px; padding:3px; border-radius:999px; background:var(--hover); border:1px solid var(--edge) }
+.notch-tab { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; font-size:11.5px; font-weight:550; color:var(--muted); transition:color 180ms,background 180ms }
+.notch-tab[aria-pressed="true"] { color:var(--ink); background:var(--glass); box-shadow:0 1px 4px #0002 }
+.notch-pill-btn { display:inline-flex; align-items:center; gap:6px; padding:4px 10px 4px 5px; border-radius:999px; background:var(--hover); border:1px solid var(--edge); font-size:11px; font-weight:550; color:var(--ink); transition:background 160ms }
+.notch-pill-btn:hover { background:var(--glass) }
+.notch-pill-btn img { width:18px; height:18px; border-radius:5px; object-fit:cover }
+.notch-apps { display:flex; flex-wrap:wrap; justify-content:center; gap:4px }
+.notch-apps button { position:relative; display:grid; place-items:center; gap:5px; width:66px; padding:6px 2px; border-radius:13px; font-size:11px; white-space:nowrap; font-weight:550 }
+.notch-apps button svg { width:40px; height:40px; filter:drop-shadow(0 3px 4px #0002); transition:transform 160ms var(--ease-out) }
+.notch-apps button:hover,.notch-apps button.running { background:var(--hover) }
+.nudge-drawer { display:grid; grid-template-columns:1.25fr 1fr .78fr; gap:10px; align-items:stretch }
+.nudge-card { display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:11px; border-radius:18px; background:var(--hover); border:1px solid var(--edge) }
+.nudge-track { display:flex; align-items:center; gap:10px }
+.nudge-track__art { position:relative; width:46px; height:46px; flex-shrink:0; border-radius:11px; overflow:hidden; box-shadow:0 4px 12px #0003 }
+.nudge-track__art img { width:100%; height:100%; object-fit:cover; display:block }
+.nudge-track__meta { min-width:0; flex:1 }
+.nudge-track__title { display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.nudge-track__sub { font-size:11px; color:var(--muted); margin-top:1px }
+.nudge-track__controls { display:flex; align-items:center; gap:6px; margin-top:6px }
+.nudge-bare { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; color:var(--ink); background:var(--glass); border:1px solid var(--edge); transition:transform 140ms,background 160ms }
+.nudge-bare:hover { background:var(--hover); transform:scale(1.06) }
+.nudge-bare:active { transform:scale(.94) }
+.nudge-scrub { display:flex; align-items:center; gap:7px; font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums }
+.nudge-scrub__bar { position:relative; flex:1; height:4px; border-radius:999px; background:var(--edge); cursor:pointer; overflow:hidden }
+.nudge-scrub__fill { position:absolute; inset:0; background:#eaff00; transform-origin:0 50%; transform:scaleX(0); transition:transform 120ms linear }
+.nudge-eq { display:inline-flex; align-items:flex-end; gap:2px; height:11px }
+.nudge-eq span { width:2px; height:4px; border-radius:2px; background:#eaff00; animation:nudge-eq 780ms ease-in-out infinite alternate }
+.nudge-eq span:nth-child(2) { animation-delay:180ms }
+.nudge-eq span:nth-child(3) { animation-delay:360ms }
+@keyframes nudge-eq { from { height:3px } to { height:11px } }
+.nudge-col { display:flex; flex-direction:column; gap:8px }
+.nudge-cal__head { display:flex; align-items:center; justify-content:space-between; font-size:11px; font-weight:600 }
+.nudge-cal__days { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:6px }
+.nudge-day { display:grid; place-items:center; gap:2px; padding:5px 2px; border-radius:10px; font-size:10.5px; color:var(--muted); transition:background 150ms,color 150ms }
+.nudge-day[aria-pressed="true"] { background:#eaff00; color:#0a0a0d; font-weight:650 }
+.nudge-day__dow { font-size:9px; text-transform:uppercase; opacity:.75 }
+.nudge-row { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 10px; border-radius:13px; background:var(--hover); border:1px solid var(--edge); font-size:11px; font-weight:550; text-align:left; transition:background 150ms }
+.nudge-row:hover,.nudge-pod:hover { background:var(--glass) }
+.nudge-pod { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; padding:11px; border-radius:18px; background:var(--hover); border:1px solid var(--edge); text-align:left; transition:background 150ms }
+.nudge-pod__title { font-size:12.5px; font-weight:650 }
+.nudge-pod__sub { font-size:10.5px; color:var(--muted) }
+.notch-eq { position:absolute; right:9px; top:50%; transform:translateY(-50%); display:none; align-items:flex-end; gap:1.5px; height:8px }
+.notch.playing .notch-eq { display:inline-flex }
+.notch-eq span { width:1.5px; height:3px; border-radius:2px; background:#eaff00; animation:nudge-eq 780ms ease-in-out infinite alternate }
+.notch-eq span:nth-child(2) { animation-delay:180ms }
+.notch-eq span:nth-child(3) { animation-delay:360ms }
+@media(max-width:600px){.nudge-drawer{grid-template-columns:1fr}}
 .desktop { position:fixed; inset:0; z-index:2 }
 .hero { position:absolute; inset:0; display:flex; flex-direction:column; gap:22px; align-items:center; justify-content:center; padding-bottom:5vh; color:white; transition:opacity 160ms var(--ease-out) }
 .hero[inert] { opacity:0; pointer-events:none }
