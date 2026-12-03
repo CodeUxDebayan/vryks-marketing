@@ -7,7 +7,8 @@
   <meta name="description" content="Explore marketing services, selected projects and project briefs from the VRYKS creative studio.">
   <title>VRYKS — Marketing Studio</title>
   <link rel="icon" href="assets/v-mark.png">
-  <link rel="preload" as="image" href="assets/coast.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/wallpaper-dark.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/wallpaper-light.jpg">
   <link rel="stylesheet" href="desktop.css">
   <script>try{if(!sessionStorage.getItem('vryks-started')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('starting');document.documentElement.dataset.theme=localStorage.getItem('vryks-appearance')||'dark'}catch{}</script>
   <script defer src="icons.js"></script>
@@ -27,6 +28,7 @@
       <button class="appearance" data-action="theme" aria-label="Switch appearance"></button>
       <button data-action="search" aria-label="Search the studio" title="Search the studio"><i data-icon="search"></i></button>
       <button data-action="menu" aria-label="Desktop options" title="Desktop options" aria-haspopup="menu"><i data-icon="controls"></i></button>
+      <span class="menubar-clock" id="menubar-clock" aria-hidden="true"></span>
     </div>
   </header>
   <main class="desktop" aria-label="VRYKS marketing studio">

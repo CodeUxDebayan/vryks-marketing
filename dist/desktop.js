@@ -67,8 +67,11 @@ function folderGrid(group,items,label) {
 }
 function clock() {
   const date=new Date(), digits=v=>String(v).padStart(2,'0');
-  $('#clock').textContent=digits(date.getHours())+':'+digits(date.getMinutes());
-  $('#clock').dateTime=$('#clock').textContent;
+  const time=digits(date.getHours())+':'+digits(date.getMinutes());
+  $('#clock').textContent=time;
+  $('#clock').dateTime=time;
+  const mb=$('#menubar-clock');
+  if(mb)mb.textContent=date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+'  '+time;
   clearTimeout(clockTimer);
   clockTimer=setTimeout(clock,60000-date.getSeconds()*1000-date.getMilliseconds()+30);
 }
@@ -79,12 +82,14 @@ function finishBoot() {
 }
 function boot() {
   if(!document.documentElement.classList.contains('starting'))return;
-  const ready=$('.wallpaper').decode?.().catch(()=>{}) || Promise.resolve();
-  Promise.race([Promise.all([ready,new Promise(resolve=>setTimeout(resolve,720))]),new Promise(resolve=>setTimeout(resolve,1300))]).then(finishBoot);
+  const ready=Promise.all([...document.querySelectorAll('.wallpaper')].map(img=>img.decode?.().catch(()=>{})));
+  Promise.race([Promise.all([ready,new Promise(resolve=>setTimeout(resolve,720))]),new Promise(resolve=>setTimeout(resolve,1400))]).then(finishBoot);
   $('.boot').addEventListener('pointerdown',finishBoot,{once:true});
 }
 function theme(value) {
   document.documentElement.dataset.theme=value;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',value==='dark'?'#0b0d14':'#edf1f8');
   const control=$('.appearance'),other=value==='dark'?'light':'dark';
   control.innerHTML='<i>'+symbol(value==='dark'?'moon':'sun')+'</i>';
   control.title='Switch to '+other+' appearance';
@@ -348,9 +353,11 @@ const ICONS={
 };
 let notchTab='nudge',notchDay=0;
 function updateNotchAudio(){
-  const fill=$('#nudge-fill'),cur=$('#nudge-cur'),dur=$('#nudge-dur'),play=$('#nudge-play'),eq=$('#nudge-eq'),pill=$('#nudge-pill-time');
+  const fill=$('#nudge-fill'),cur=$('#nudge-cur'),dur=$('#nudge-dur'),play=$('#nudge-play'),eq=$('#nudge-eq'),pill=$('#nudge-pill-time'),scrub=$('#nudge-scrub'),art=$('.nudge-track__art');
   const pct=ambient.duration?Math.min(100,(ambient.current/ambient.duration)*100):0;
   if(fill)fill.style.transform='scaleX('+(pct/100)+')';
+  if(scrub)scrub.setAttribute('aria-valuenow',String(Math.round(pct)));
+  if(art)art.classList.toggle('playing',ambient.playing);
   if(cur)cur.textContent=ambient.fmt(ambient.current);
   if(dur)dur.textContent=ambient.fmt(ambient.duration);
   if(play){play.innerHTML=ambient.playing?ICONS.pause:ICONS.play;play.setAttribute('aria-label',ambient.playing?'Pause':'Play')}
@@ -405,6 +412,20 @@ function renderNotch(){
   +'</div>'+(notchTab==='nudge'?nudgeHtml:appsHtml);
   updateNotchAudio();
 }
+let scrubbing=false;
+nav.addEventListener('pointerdown',e=>{
+  const scrub=e.target.closest('#nudge-scrub');
+  if(!scrub)return;
+  e.stopPropagation();scrubbing=true;scrub.setPointerCapture?.(e.pointerId);
+  const r=scrub.getBoundingClientRect();ambient.seek((e.clientX-r.left)/r.width);
+});
+nav.addEventListener('pointermove',e=>{
+  if(!scrubbing)return;
+  const scrub=$('#nudge-scrub');if(!scrub)return;
+  const r=scrub.getBoundingClientRect();ambient.seek((e.clientX-r.left)/r.width);
+});
+nav.addEventListener('pointerup',()=>{scrubbing=false});
+nav.addEventListener('pointercancel',()=>{scrubbing=false});
 nav.addEventListener('click',e=>{
   const tab=e.target.closest('[data-notch-tab]');
   if(tab){e.stopPropagation();notchTab=tab.dataset.notchTab;renderNotch();return}
