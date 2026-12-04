@@ -16,26 +16,125 @@ const projects = {
 const apps={
   finder:{label:'Finder',icon:'desktop',art:'finder'},services:{label:'Services',icon:'grid',art:'services'},
   projects:{label:'Projects',icon:'folder-line',art:'projects'},notes:{label:'Studio Notes',icon:'notes',art:'notes'},
+  estimator:{label:'Estimator',icon:'calculator',art:'estimator'},terminal:{label:'Terminal',icon:'terminal',art:'terminal'},
+  portal:{label:'Client Portal',icon:'user',art:'portal'},lab:{label:'Glass Lab',icon:'lab',art:'lab'},
   contact:{label:'Contact',icon:'mail',art:'contact-app'},settings:{label:'Appearance',icon:'controls',art:'settings'}
 };
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const deliverables=[
+  {id:'brand',name:'Brand Identity',desc:'Visual system, typography & guidelines',price:4500,weeks:2},
+  {id:'web',name:'Web & Motion',desc:'Interactive site, design & front-end build',price:6500,weeks:3},
+  {id:'paid',name:'Paid Media',desc:'Meta & Google campaign setup and creative',price:3200,weeks:1},
+  {id:'seo',name:'SEO & Content',desc:'Keyword architecture & editorial briefs',price:2800,weeks:2},
+  {id:'ui',name:'Product UI',desc:'App flows, components & design system',price:5500,weeks:2}
+];
+const paces=[
+  {id:'standard',label:'Standard 4–6w',mult:1,timeline:'4–6 weeks'},
+  {id:'sprint',label:'Sprint 2w',mult:1.35,timeline:'2 weeks (accelerated)'},
+  {id:'retainer',label:'Monthly Retainer',mult:.65,timeline:'Ongoing monthly'}
+];
+const estState={selected:new Set(['brand','web']),pace:'standard'};
+const termChips=['help','services','projects','theme dark','theme light','music','login','estimator','clear'];
+const termLogs=[{cls:'term-accent',text:'vryks-sh v2.4 — Studio shell ready. Type "help" or click a chip.'}];
+const termHistory=[];let termHistIdx=-1;
 const headings=(title,description)=>'<h2>'+title+'</h2><p>'+description+'</p>';
 const cta=(id,label)=>'<button data-app="'+id+'" class="action-button">'+label+'</button>';
 function entry(id,name,desc,art='folder'){
   return '<button class="entry" data-app="'+id+'"><i class="mini-art">'+artwork(art)+'</i><span><strong>'+name+'</strong><small>'+desc+'</small></span><i>'+symbol('next')+'</i></button>';
 }
 function detail(group,key,item){
-  const isProject=group==='projects';
-  return '<button class="back-link" data-app="'+group+'"><i>'+symbol('back')+'</i>'+apps[group].label+'</button><h2>'+item.name+'</h2><p>'+item.copy+'</p>'+(item.image?'<img class="project-img project-'+key+'" src="assets/'+item.image+'" alt="'+item.name+' project preview">':'')+'<h3>'+(isProject?'Project scope':'What we can build with you')+'</h3><ul class="detail-list">'+item.files.map(v=>'<li>'+v+'</li>').join('')+'</ul>'+cta('contact',isProject?'Discuss a project like this':'Brief the studio')+(isProject?'<a class="visit-project" href="'+item.url+'" target="_blank" rel="noopener noreferrer">Visit project website</a>':'');
+  const isProject=group==='projects',route=group+'/'+key,starred=isStarred(route);
+  return '<button class="back-link" data-app="'+group+'"><i>'+symbol('back')+'</i>'+apps[group].label+'</button>'
+    +'<div class="detail-head"><h2>'+item.name+'</h2><button type="button" class="star-btn" data-star="'+route+'" aria-pressed="'+starred+'" aria-label="'+(starred?'Remove from Client Portal':'Star to Client Portal')+'"><i>'+symbol('star')+'</i><span>'+(starred?'Starred':'Star')+'</span></button></div>'
+    +'<p>'+item.copy+'</p>'+(item.image?'<img class="project-img project-'+key+'" src="assets/'+item.image+'" alt="'+item.name+' project preview">':'')+'<h3>'+(isProject?'Project scope':'What we can build with you')+'</h3><ul class="detail-list">'+item.files.map(v=>'<li>'+v+'</li>').join('')+'</ul>'+cta('contact',isProject?'Discuss a project like this':'Brief the studio')+(isProject?'<a class="visit-project" href="'+item.url+'" target="_blank" rel="noopener noreferrer">Visit project website</a>':'');
+}
+function calcEstimate(){
+  const picked=deliverables.filter(d=>estState.selected.has(d.id));
+  const pace=paces.find(p=>p.id===estState.pace)||paces[0];
+  const base=picked.reduce((s,d)=>s+d.price,0);
+  const low=Math.round((base*pace.mult)/100)*100;
+  const high=Math.round((low*1.28)/100)*100;
+  const wks=picked.reduce((s,d)=>s+d.weeks,0);
+  const timeline=pace.id==='standard'?(picked.length?Math.max(3,wks-1)+'–'+Math.max(4,wks+1)+' weeks':'Select deliverables'):pace.timeline;
+  const fmt=n=>'$'+n.toLocaleString('en-US');
+  const range=picked.length?fmt(low)+' – '+fmt(high)+(pace.id==='retainer'?' / mo':''):'$0';
+  return {picked,pace,range,timeline};
+}
+function estimatorView(){
+  const {picked,range,timeline}=calcEstimate();
+  return headings('Scope Estimator','Toggle deliverables and delivery pace to estimate budget and timeline.')
+    +'<div class="estimator-grid">'
+      +'<div class="estimator-list">'
+        +deliverables.map(d=>{
+          const on=estState.selected.has(d.id);
+          return '<button type="button" class="deliverable-chip" data-est-deliv="'+d.id+'" aria-pressed="'+on+'"><span><strong>'+d.name+'</strong><small>'+d.desc+' · ~$'+d.price.toLocaleString('en-US')+'</small></span><span class="deliverable-check" aria-hidden="true">'+symbol('check')+'</span></button>';
+        }).join('')
+      +'</div>'
+      +'<div class="estimator-card">'
+        +'<div class="estimator-summary">'
+          +'<div><small style="color:var(--muted);font-weight:600">Delivery pace</small>'
+            +'<div class="pace-group">'+paces.map(p=>'<button type="button" class="pace-btn" data-est-pace="'+p.id+'" aria-pressed="'+(estState.pace===p.id)+'">'+p.label+'</button>').join('')+'</div>'
+          +'</div>'
+          +'<div><small style="color:var(--muted);font-weight:600">Estimated investment</small><div class="estimator-price" id="est-price">'+range+'</div>'
+            +'<div class="estimator-meta"><span class="estimator-pill" id="est-time">'+timeline+'</span><span class="estimator-pill" id="est-count">'+picked.length+' selected</span></div>'
+          +'</div>'
+          +'<button type="button" class="action-button" data-action="send-scope"'+(picked.length?'':' disabled')+'>Send scope to brief</button>'
+        +'</div>'
+      +'</div>'
+    +'</div>';
+}
+function terminalView(){
+  const user=getUser(),host=(user?user.name.split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9_-]/g,''):'guest')||'guest';
+  return headings('Terminal','Interactive vryks-sh studio console.')
+    +'<div class="terminal-shell">'
+      +'<div class="terminal-chips" role="group" aria-label="Quick commands">'+termChips.map(c=>'<button type="button" class="term-chip" data-term-chip="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>'
+      +'<div class="terminal-output" id="term-output" aria-live="polite">'+termLogs.map(l=>'<div class="term-line '+esc(l.cls||'')+'">'+esc(l.text)+'</div>').join('')+'</div>'
+      +'<form class="terminal-prompt" id="term-form"><label for="term-input" class="sr-only" hidden>Terminal command</label><span>'+esc(host)+'@vryks ~ %</span><input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="Type a command (help)…" aria-label="Terminal command"></form>'
+    +'</div>';
+}
+function portalView(){
+  const user=getUser(),starred=getStarred();
+  const userCard=user
+    ?'<div class="info-card portal-user"><div class="portal-user__info"><div class="portal-avatar" aria-hidden="true">'+esc(user.name[0]?.toUpperCase()||'V')+'</div><div><strong>'+esc(user.name)+'</strong><div style="font-size:13px;color:var(--muted)">'+esc(user.email)+'</div><div class="portal-badge"><span class="user-dot" aria-hidden="true"></span>Active · '+esc(user.provider)+'</div></div></div><div class="portal-actions"><button type="button" class="ghost-button" data-action="login">Switch account</button><button type="button" class="ghost-button" data-action="logout">Sign out</button></div></div>'
+    :'<div class="info-card portal-user"><div><strong>Sign in to Client Portal</strong><p style="margin:4px 0 0;font-size:13.5px">Sync your project brief, starred studio work, and session preferences.</p></div><button type="button" class="action-button" data-action="login">Sign in</button></div>';
+  const starHtml=starred.length
+    ?'<div class="list" style="gap:8px">'+starred.map(r=>{
+      const [g,k]=r.split('/'),item=(g==='projects'?projects:services)[k];
+      return item?'<div class="portal-starred-item"><button type="button" data-app="'+r+'">'+item.name+'<small>'+item.tag+'</small></button><button type="button" class="ghost-button" data-star="'+r+'" aria-label="Remove '+item.name+'">Remove</button></div>':'';
+    }).join('')+'</div>'
+    :'<p style="margin:0;font-size:14px">No starred projects or services yet. Open any project or service and click <strong>Star</strong>.</p>';
+  const briefHtml=(draft.brand||draft.email||draft.brief)
+    ?'<p style="margin:0 0 10px;font-size:14px"><strong>Brand:</strong> '+esc(draft.brand||'—')+(draft.email?'<br><strong>Email:</strong> '+esc(draft.email):'')+'<br><strong>Brief:</strong> '+esc(draft.brief||'—')+'</p>'+cta('contact','Edit brief in Contact')
+    :'<p style="margin:0 0 10px;font-size:14px">No draft brief saved yet. Use the Estimator or Contact Card to start one.</p>'+cta('estimator','Open Scope Estimator');
+  return headings('Client Portal','Your workspace session, starred items, and project brief.')
+    +'<div class="portal-grid">'+userCard
+      +'<div class="info-card"><h3 style="margin-top:0">Starred projects & services</h3>'+starHtml+'</div>'
+      +'<div class="info-card"><h3 style="margin-top:0">Saved draft brief</h3>'+briefHtml+'</div>'
+    +'</div>';
+}
+function labView(){
+  const themeNow=document.documentElement.dataset.theme||'dark';
+  return headings('Glass Lab','Tune real-time acrylic blur, specular sheen, wallpaper, and studio ambience.')
+    +'<div class="lab-grid">'
+      +'<div class="info-card lab-control"><div class="lab-head"><label for="lab-blur">Acrylic blur</label><span class="lab-readout" id="lab-blur-val">'+glassState.blur+'px</span></div><input id="lab-blur" class="lab-slider" data-lab="blur" type="range" min="18" max="48" step="1" value="'+glassState.blur+'"><small style="color:var(--muted)">Controls backdrop blur across Finder, Dock, Notch, Spotlight, and Menus.</small></div>'
+      +'<div class="info-card lab-control"><div class="lab-head"><label for="lab-sheen">Specular sheen</label><span class="lab-readout" id="lab-sheen-val">'+Math.round(glassState.sheen*100)+'%</span></div><input id="lab-sheen" class="lab-slider" data-lab="sheen" type="range" min="0" max="2" step="0.05" value="'+glassState.sheen+'"><small style="color:var(--muted)">Adjusts diagonal acrylic highlight intensity on cards and windows.</small></div>'
+      +'<div class="info-card lab-control"><div class="lab-head"><span>Wallpaper & theme</span><span class="lab-readout">'+themeNow[0].toUpperCase()+themeNow.slice(1)+'</span></div><div class="lab-toggles"><button type="button" class="ghost-button" data-theme-choice="dark" aria-pressed="'+(themeNow==='dark')+'">Dark obsidian</button><button type="button" class="ghost-button" data-theme-choice="light" aria-pressed="'+(themeNow==='light')+'">Light studio</button></div></div>'
+      +'<div class="info-card lab-control"><div class="lab-head"><span>Studio ambience</span><span class="lab-readout" id="lab-audio-state">'+(ambient.playing?'Playing':'Paused')+'</span></div><div class="lab-toggles"><button type="button" class="action-button" id="lab-audio-btn" data-action="lab-audio">'+(ambient.playing?'Pause ambience':'Play ambience')+'</button><button type="button" class="ghost-button" data-action="lab-reset">Reset glass</button></div></div>'
+    +'</div>';
 }
 function view(route){
   const [app,key]=route.split('/');
   if(key)return detail(app,key,(app==='projects'?projects:services)[key]);
   switch(app){
-    case 'finder':return headings('Studio desktop','Open a folder to explore VRYKS and its work.')+'<div class="list">'+entry('services','Marketing services','Channel plans, creative and campaigns')+entry('projects','Projects','Five selected studio projects')+entry('notes','Studio Notes','How we approach an engagement','document')+entry('contact','Contact Card','Send a project brief','contact')+'</div>';
+    case 'finder':return headings('Studio desktop','Open a folder or app to explore VRYKS and its work.')+'<div class="list">'+entry('services','Marketing services','Channel plans, creative and campaigns')+entry('projects','Projects','Five selected studio projects')+entry('estimator','Scope Estimator','Interactive budget & timeline calculator','estimator')+entry('terminal','Terminal','vryks-sh interactive studio CLI','terminal')+entry('portal','Client Portal','Account, starred work & saved brief','portal')+entry('lab','Glass Lab','Live acrylic blur, sheen & atmosphere','lab')+entry('notes','Studio Notes','How we approach an engagement','document')+entry('contact','Contact Card','Send a project brief','contact')+'</div>';
     case 'services':return folderGrid('services',services,'Marketing services');
     case 'projects':return folderGrid('projects',projects,'Selected projects');
+    case 'estimator':return estimatorView();
+    case 'terminal':return terminalView();
+    case 'portal':return portalView();
+    case 'lab':return labView();
     case 'notes':return '<img class="note-mark" src="assets/v-mark.png" alt="VRYKS studio mark">'+headings('Studio Notes','VRYKS is an independent creative and media studio based in India, working with brands across time zones.')+'<h3>Start with the decision</h3><p>What should someone do after they see the work? Visit a store, try a product, book a call? That answer guides the audience, the message and where we put it.</p><h3>Make the whole journey feel connected</h3><p>We bring strategy, design, technology and production together. The promise in an ad should carry through to the landing page, the product and the follow-up email.</p><h3>Give us the starting point</h3><p>A goal, an audience and a launch date are enough to begin a conversation. If you already have campaign assets or customer research, bring those too.</p>'+cta('contact','Start a project brief');
-    case 'contact':return headings('Contact Card','Tell us what you’re launching, who it’s for and what success would look like. We’ll use that to shape the first conversation.')+'<a class="contact-email" href="mailto:contact@vryks.com">contact@vryks.com</a><form class="brief-form"><label>Brand or company<input name="brand" required autocomplete="organization" maxlength="120"></label><label>Project brief<textarea name="brief" required maxlength="2000" placeholder="Your audience, goal and timeline"></textarea></label><button type="submit" class="action-button">Open email draft</button></form>';
+    case 'contact':return headings('Contact Card','Tell us what you’re launching, who it’s for and what success would look like. We’ll use that to shape the first conversation.')+'<a class="contact-email" href="mailto:contact@vryks.com">contact@vryks.com</a><form class="brief-form"><label>Brand or company<input name="brand" required autocomplete="organization" maxlength="120"></label><label>Your email<input name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@company.com"></label><label>Project brief<textarea name="brief" required maxlength="2000" placeholder="Your audience, goal and timeline"></textarea></label><button type="submit" class="action-button">Open email draft</button></form>';
     case 'settings':return headings('Appearance','Choose how the studio desktop looks on this device.')+'<div class="settings-list">'+['dark','light'].map(v=>'<button class="settings-option" data-theme-choice="'+v+'" aria-pressed="'+(v===document.documentElement.dataset.theme)+'"><div class="theme-preview '+v+'"></div>'+v[0].toUpperCase()+v.slice(1)+'</button>').join('')+'</div>';
     case 'help':return headings('Desktop guide','Open the top notch to browse the studio, or reveal the dock at the bottom of the desktop.')+'<h3>Find your way around</h3><p>Finder shows the studio folders. Search by project or service from the magnifying glass in the top bar, or press ⌘K or Ctrl+K.</p><h3>Arrange your window</h3><p>Drag the title bar to move a window. The red control closes it, yellow minimizes it to the dock, and green changes its size. Press Escape to return to the desktop.</p>';
   }
@@ -49,15 +148,53 @@ function valid(route){
 
 const $ = selector => document.querySelector(selector);
 const panel = $('#app-window'), content = $('#window-content'), pop = $('#menu-pop');
-const searchLayer = $('#search-layer'), dock = $('#dock'), edge = $('#dock-edge');
+const searchLayer = $('#search-layer'), loginLayer = $('#login-layer'), dock = $('#dock'), edge = $('#dock-edge');
 const notch = $('#notch'), nav = $('#studio-nav'), hero = $('.hero');
-const draft = {brand:'', brief:''};
-const storage = {get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const draft = {brand:'', email:'', brief:''};
+const storage = {get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},remove(k){try{localStorage.removeItem(k)}catch{}}};
+const glassState = {
+  blur: Math.min(48, Math.max(18, Number(storage.get('vryks-glass-blur')) || 36)),
+  sheen: Math.min(2, Math.max(0, Number(storage.get('vryks-acrylic-sheen') ?? 1)))
+};
+function applyGlass(){
+  document.documentElement.style.setProperty('--glass-blur', glassState.blur + 'px');
+  document.documentElement.style.setProperty('--acrylic-sheen', String(glassState.sheen));
+}
+function getUser(){try{const raw=storage.get('vryks-user');return raw?JSON.parse(raw):null}catch{return null}}
+function setUser(u){if(u)storage.set('vryks-user',JSON.stringify(u));else storage.remove('vryks-user')}
+function getStarred(){try{const raw=storage.get('vryks-starred');const arr=raw?JSON.parse(raw):[];return Array.isArray(arr)?arr:[]}catch{return []}}
+function isStarred(route){return getStarred().includes(route)}
+function toggleStar(route){
+  const list=getStarred(),i=list.indexOf(route);
+  if(i>=0)list.splice(i,1);else list.push(route);
+  storage.set('vryks-starred',JSON.stringify(list));
+  return i<0;
+}
+function updateUserUI(){
+  const user=getUser(),pill=$('#user-pill');
+  if(pill){
+    pill.classList.toggle('signed-in',!!user);
+    if(user){
+      pill.innerHTML='<span class="user-dot" aria-hidden="true"></span><span>'+esc(user.name)+'</span>';
+      pill.title='Signed in as '+user.email;
+      pill.setAttribute('aria-label','Account: '+user.name);
+    }else{
+      pill.innerHTML='<i>'+symbol('lock')+'</i><span>Sign in</span>';
+      pill.title='Sign in';
+      pill.setAttribute('aria-label','Sign in to VRYKS Studio');
+    }
+  }
+  if(user){
+    if(!draft.email&&user.email)draft.email=user.email;
+    if(!draft.brand&&user.name)draft.brand=user.name;
+  }
+  if(current==='portal'||current==='contact')render(current,false);
+}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const pointerFine = matchMedia('(hover:hover) and (pointer:fine)');
 const ease = 'cubic-bezier(.23,1,.32,1)';
 const trail = [];
-let cursor=-1, current='', minimized='', menuTrigger=null, searchTrigger=null, lastTrigger=null;
+let cursor=-1, current='', minimized='', menuTrigger=null, searchTrigger=null, loginTrigger=null, lastTrigger=null, loginMode='signin';
 let panelMotion=null, dockTimer=0, clockTimer=0;
 
 function folderGrid(group,items,label) {
@@ -94,7 +231,7 @@ function theme(value) {
   control.innerHTML='<i>'+symbol(value==='dark'?'moon':'sun')+'</i>';
   control.title='Switch to '+other+' appearance';
   control.setAttribute('aria-label',control.title);
-  if(current==='settings')render(current,false);
+  if(current==='settings'||current==='lab')render(current,false);
 }
 function setTheme(value) {storage.set('vryks-appearance',value);theme(value)}
 function toggleNav(open) {
@@ -154,6 +291,7 @@ function render(route,focus=true) {
   $('#window-title').textContent=key?(app==='services'?services:projects)[key].name:apps[app]?.label||'Desktop guide';
   content.innerHTML=view(route);content.scrollTop=0;
   if(route==='contact')for(const field of content.querySelectorAll('[name]'))field.value=draft[field.name];
+  if(route==='terminal'){const out=$('#term-output');if(out)out.scrollTop=out.scrollHeight}
   for(const b of document.querySelectorAll('.sidebar button,.dock button,.notch-nav button')){
     const active=b.dataset.app===app;b.classList.toggle('current',active);b.classList.toggle('running',active);
     if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
@@ -163,13 +301,14 @@ function render(route,focus=true) {
   if(wasHidden&&!reduced.matches){
     panelMotion=panel.animate([{opacity:0,scale:'.955',translate:'0 10px'},{opacity:1,scale:'1',translate:'0 0'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'});
   }
-  if(focus)content.focus({preventScroll:true});
+  if(focus){if(route==='terminal')$('#term-input')?.focus({preventScroll:true});else content.focus({preventScroll:true})}
 }
 function record(route) {
   if(trail[cursor]===route)return;
   trail.splice(cursor+1);trail.push(route);cursor=trail.length-1;
 }
 function navigate(route,{restore=false,recordVisit=true}={}) {
+  if(route==='login'){openLogin();return}
   if(restore&&route===minimized.split('/')[0])route=minimized;
   if(!valid(route))return;
   if(!current)lastTrigger=document.activeElement;
@@ -180,6 +319,7 @@ function navigate(route,{restore=false,recordVisit=true}={}) {
 }
 function syncRoute() {
   const route=location.hash.slice(1);
+  if(route==='login'){openLogin('signin',false);return}
   if(route&&valid(route)){record(route);render(route);return}
   panelMotion?.cancel();panel.hidden=true;current='';hero.inert=false;
 }
@@ -221,7 +361,7 @@ function contextMenu(x,y,target,focus=true) {
   const options=[];
   if(item&&name)options.push(['Open '+name,'folder-line',item],null);
   if(minimized)options.push(['Restore window','desktop',minimized],null);
-  options.push(['Explore services','grid','services'],['Open projects','folder-line','projects'],['New project brief','mail','contact'],null,['Search studio…','search','!search','⌘ K'],['Switch appearance','sun','!theme']);
+  options.push(['Explore services','grid','services'],['Open projects','folder-line','projects'],['Scope Estimator','calculator','estimator'],['New project brief','mail','contact'],null,['Search studio…','search','!search','⌘ K'],['Switch appearance','sun','!theme'],['Lock / Sign in','lock','!login']);
   if(current)options.push(null,['Show desktop','desktop','!close']);
   menuTrigger=target.closest('button')||$('.explore');
   pop.innerHTML=options.map(o=>o?'<button role="menuitem" '+(o[2][0]==='!'?'data-action="'+o[2].slice(1):'data-app="'+o[2])+'"><i>'+symbol(o[1])+'</i>'+o[0]+(o[3]?'<kbd>'+o[3]+'</kbd>':'')+'</button>':'<div role="separator"></div>').join('');
@@ -233,7 +373,7 @@ function contextMenu(x,y,target,focus=true) {
   if(!reduced.matches)pop.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'scale(1)'}],{duration:125,easing:ease});
 }
 document.addEventListener('contextmenu',e=>{
-  if(e.target.closest('input,textarea,a,.spotlight')||window.getSelection()?.toString())return;
+  if(e.target.closest('input,textarea,a,.spotlight,.login-layer')||window.getSelection()?.toString())return;
   e.preventDefault();contextMenu(e.clientX,e.clientY,e.target);
 });
 const searchable=[...Object.entries(apps).map(([id,a])=>[id,a.label,'App']),...Object.entries(services).map(([id,s])=>['services/'+id,s.name,s.tag]),...Object.entries(projects).map(([id,p])=>['projects/'+id,p.name,p.tag])];
@@ -244,6 +384,95 @@ function results(){
 }
 function openSearch(){closeMenu();toggleNav(false);searchTrigger=document.activeElement;searchLayer.hidden=false;$('#search-field').value='';results();$('#search-field').focus()}
 function closeSearch(focus=true){if(searchLayer.hidden)return;searchLayer.hidden=true;if(focus&&searchTrigger?.isConnected)searchTrigger.focus()}
+function setLoginMode(mode){
+  loginMode=mode;
+  const isUp=mode==='signup';
+  $('#login-heading').textContent=isUp?'Create account':'Welcome back';
+  $('#login-sub').textContent=isUp?'Join VRYKS Studio':'Sign in to your account';
+  $('#login-footer-q').textContent=isUp?'Already have an account?':'Don\'t have an account?';
+  $('#login-toggle').textContent=isUp?'Sign in':'Sign up';
+}
+function openLogin(mode='signin',pushHash=true){
+  closeMenu();toggleNav(false);closeSearch(false);
+  loginTrigger=document.activeElement;
+  setLoginMode(mode);
+  const err=$('#login-error');if(err){err.hidden=true;err.textContent=''}
+  loginLayer.hidden=false;
+  if(pushHash&&location.hash.slice(1)!=='login')history.pushState(null,'','#login');
+  if(!reduced.matches){
+    loginLayer.animate([{opacity:0},{opacity:1}],{duration:180,easing:ease});
+    loginLayer.querySelector('.login-card').animate([{opacity:0,transform:'translateY(10px) scale(.96)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'});
+  }
+  $('#login-email').focus();
+}
+function closeLogin(focus=true){
+  if(loginLayer.hidden)return;
+  const finish=()=>{
+    loginLayer.hidden=true;
+    if(location.hash.slice(1)==='login')history.replaceState(null,'',current?'#'+current:location.pathname+location.search);
+    if(focus&&loginTrigger?.isConnected&&!loginTrigger.closest('[inert],[hidden]'))loginTrigger.focus({preventScroll:true});
+  };
+  if(reduced.matches){finish();return}
+  const anim=loginLayer.animate([{opacity:1},{opacity:0}],{duration:170,easing:ease});
+  anim.onfinish=finish;
+}
+function completeLogin(user){setUser(user);updateUserUI();closeLogin(true)}
+function logoutUser(){setUser(null);updateUserUI()}
+function updateEstDOM(){
+  const {picked,range,timeline}=calcEstimate();
+  const p=$('#est-price'),t=$('#est-time'),c=$('#est-count'),btn=$('[data-action="send-scope"]');
+  if(p)p.textContent=range;
+  if(t)t.textContent=timeline;
+  if(c)c.textContent=picked.length+' selected';
+  if(btn)btn.disabled=!picked.length;
+}
+function appendTerm(text,cls=''){
+  termLogs.push({text,cls});
+  if(termLogs.length>80)termLogs.shift();
+  const out=$('#term-output');
+  if(out){
+    const line=document.createElement('div');
+    line.className='term-line '+cls;line.textContent=text;
+    out.appendChild(line);out.scrollTop=out.scrollHeight;
+  }
+}
+function runCommand(raw){
+  const cmd=raw.trim();
+  if(!cmd)return;
+  if(termHistory[termHistory.length-1]!==cmd)termHistory.push(cmd);
+  termHistIdx=termHistory.length;
+  const user=getUser(),host=(user?user.name.split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9_-]/g,''):'guest')||'guest';
+  appendTerm(host+'@vryks ~ % '+cmd,'term-cmd');
+  const low=cmd.toLowerCase(),parts=low.split(/\s+/);
+  if(low==='clear'){termLogs.length=0;const out=$('#term-output');if(out)out.innerHTML='';return}
+  if(low==='help'){
+    appendTerm('Commands: help, services, projects, theme dark, theme light, music, login, logout, estimator, portal, lab, contact, whoami, clear','term-dim');return;
+  }
+  if(low==='services'){
+    Object.entries(services).forEach(([k,s])=>appendTerm('  services/'+k+' — '+s.name+' ('+s.tag+')'));return;
+  }
+  if(low==='projects'){
+    Object.entries(projects).forEach(([k,p])=>appendTerm('  projects/'+k+' — '+p.name+' ('+p.tag+')'));return;
+  }
+  if(low==='theme dark'||low==='theme light'){
+    const mode=parts[1];setTheme(mode);appendTerm('Appearance switched to '+mode+'.','term-accent');return;
+  }
+  if(low==='music'){
+    const willPlay=!ambient.playing;ambient.toggle();
+    appendTerm('Studio ambience: '+(willPlay?'playing':'paused')+'.','term-accent');return;
+  }
+  if(low==='login'){appendTerm('Opening VRYKS sign-in overlay…','term-accent');openLogin();return}
+  if(low==='logout'){logoutUser();appendTerm('Signed out. Session cleared.','term-accent');return}
+  if(low==='whoami'){appendTerm(user?user.name+' <'+user.email+'> ('+user.provider+')':'guest (not signed in)','term-dim');return}
+  if(low==='estimator'||low==='portal'||low==='lab'||low==='contact'||low==='notes'||low==='finder'||low==='settings'){
+    appendTerm('Launching '+apps[low].label+'…','term-accent');navigate(low);return;
+  }
+  if(parts[0]==='open'&&parts[1]){
+    if(parts[1]==='login'){openLogin();return}
+    if(valid(parts[1])){appendTerm('Opening '+parts[1]+'…','term-accent');navigate(parts[1]);return}
+  }
+  appendTerm('vryks-sh: command not found: '+cmd+'. Try "help".','term-dim');
+}
 function handleAction(id,button) {
   if(id==='menu'){const r=button.getBoundingClientRect();contextMenu(r.right-230,r.bottom+4,button);return}
   closeMenu();
@@ -251,6 +480,20 @@ function handleAction(id,button) {
     case 'theme':setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');break;
     case 'search':openSearch();break;
     case 'exit-search':closeSearch();break;
+    case 'login':openLogin();break;
+    case 'exit-login':closeLogin();break;
+    case 'logout':logoutUser();break;
+    case 'send-scope':{
+      const {picked,pace,range,timeline}=calcEstimate();
+      if(!picked.length)return;
+      draft.brief='Scope deliverables: '+picked.map(d=>d.name).join(', ')+'\nPace: '+pace.label+' ('+timeline+')\nEstimated budget: '+range+'\n\nProject goals & launch notes:\n';
+      navigate('contact');break;
+    }
+    case 'lab-audio':ambient.toggle();break;
+    case 'lab-reset':
+      glassState.blur=36;glassState.sheen=1;
+      storage.set('vryks-glass-blur','36');storage.set('vryks-acrylic-sheen','1');
+      applyGlass();if(current==='lab')render('lab',false);break;
     case 'close':home();break;
     case 'minimize':home(true);break;
     case 'zoom':panel.classList.toggle('max');break;
@@ -272,15 +515,67 @@ document.addEventListener('click',e=>{
   }
   if(b?.dataset.action)handleAction(b.dataset.action,b);
   if(b?.dataset.themeChoice)setTheme(b.dataset.themeChoice);
+  if(b?.dataset.star){
+    const on=toggleStar(b.dataset.star);
+    if(current==='portal')render('portal',false);
+    else{
+      b.setAttribute('aria-pressed',String(on));
+      const sp=b.querySelector('span');if(sp)sp.textContent=on?'Starred':'Star';
+      b.setAttribute('aria-label',on?'Remove from Client Portal':'Star to Client Portal');
+    }
+  }
+  if(b?.dataset.estDeliv){
+    const id=b.dataset.estDeliv;
+    if(estState.selected.has(id))estState.selected.delete(id);else estState.selected.add(id);
+    b.setAttribute('aria-pressed',String(estState.selected.has(id)));
+    updateEstDOM();
+  }
+  if(b?.dataset.estPace){
+    estState.pace=b.dataset.estPace;
+    for(const p of content.querySelectorAll('[data-est-pace]'))p.setAttribute('aria-pressed',String(p.dataset.estPace===estState.pace));
+    updateEstDOM();
+  }
+  if(b?.dataset.termChip){runCommand(b.dataset.termChip);$('#term-input')?.focus()}
+  if(b?.dataset.oauth){
+    const p=b.dataset.oauth;
+    completeLogin(p==='google'?{name:'Alex Rivera',email:'alex.rivera@gmail.com',provider:'Google'}:{name:'VRYKS Member',email:'member@x.com',provider:'X'});
+  }
+  if(b?.id==='login-toggle')setLoginMode(loginMode==='signin'?'signup':'signin');
   if(e.target===searchLayer)closeSearch();
+  if(e.target===loginLayer)closeLogin();
 });
-document.addEventListener('input',e=>{if(e.target.closest('.brief-form'))draft[e.target.name]=e.target.value});
+document.addEventListener('input',e=>{
+  if(e.target.closest('.brief-form'))draft[e.target.name]=e.target.value;
+  if(e.target.id==='login-email'){const err=$('#login-error');if(err&&!err.hidden){err.hidden=true;err.textContent=''}}
+  if(e.target.dataset.lab==='blur'){
+    glassState.blur=Number(e.target.value);storage.set('vryks-glass-blur',String(glassState.blur));applyGlass();
+    const el=$('#lab-blur-val');if(el)el.textContent=glassState.blur+'px';
+  }
+  if(e.target.dataset.lab==='sheen'){
+    glassState.sheen=Number(e.target.value);storage.set('vryks-acrylic-sheen',String(glassState.sheen));applyGlass();
+    const el=$('#lab-sheen-val');if(el)el.textContent=Math.round(glassState.sheen*100)+'%';
+  }
+});
 document.addEventListener('submit',e=>{
-  if(!e.target.matches('.brief-form'))return;
-  e.preventDefault();
-  const data=new FormData(e.target),brand=data.get('brand').trim(),brief=data.get('brief').trim();
-  if(!brand||!brief)return;
-  location.href='mailto:contact@vryks.com?subject='+encodeURIComponent('Marketing project brief — '+brand)+'&body='+encodeURIComponent('Hello VRYKS,\n\n'+brief+'\n\n'+brand);
+  if(e.target.matches('.brief-form')){
+    e.preventDefault();
+    const data=new FormData(e.target),brand=data.get('brand').trim(),email=(data.get('email')||'').trim(),brief=data.get('brief').trim();
+    if(!brand||!brief)return;
+    const footer=brand+(email?' ('+email+')':'');
+    location.href='mailto:contact@vryks.com?subject='+encodeURIComponent('Marketing project brief — '+brand)+'&body='+encodeURIComponent('Hello VRYKS,\n\n'+brief+'\n\n'+footer);
+  }else if(e.target.id==='login-form'){
+    e.preventDefault();
+    const email=$('#login-email').value.trim(),err=$('#login-error');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      err.textContent='Please enter a valid email address.';err.hidden=false;$('#login-email').focus();return;
+    }
+    const rawName=email.split('@')[0].split(/[._-]+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ').slice(0,24)||'Studio Member';
+    completeLogin({name:rawName,email,provider:'Email'});
+  }else if(e.target.id==='term-form'){
+    e.preventDefault();
+    const inp=$('#term-input');if(!inp)return;
+    const val=inp.value;inp.value='';runCommand(val);inp.focus();
+  }
 });
 document.addEventListener('keydown',e=>{
   finishBoot();
@@ -290,8 +585,19 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();const r=e.target.getBoundingClientRect();contextMenu(Math.min(r.left+12,innerWidth-20),Math.min(r.top+18,innerHeight-20),e.target);return;
   }
   if(e.key==='Escape'){
-    if(!searchLayer.hidden)closeSearch();else if(!pop.hidden)closeMenu(true);else if(!nav.inert){toggleNav(false);notch.focus()}else if(!dock.inert){showDock(false);$('.explore').focus()}else home();
+    if(!loginLayer.hidden)closeLogin();else if(!searchLayer.hidden)closeSearch();else if(!pop.hidden)closeMenu(true);else if(!nav.inert){toggleNav(false);notch.focus()}else if(!dock.inert){showDock(false);$('.explore').focus()}else home();
     return;
+  }
+  if(!loginLayer.hidden&&e.key==='Tab'){
+    const nodes=[...loginLayer.querySelectorAll('button,input')],first=nodes[0],last=nodes.at(-1);
+    if(e.shiftKey&&e.target===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus()}
+    return;
+  }
+  if(e.target?.id==='term-input'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
+    if(!termHistory.length)return;
+    e.preventDefault();
+    termHistIdx=e.key==='ArrowUp'?Math.max(0,termHistIdx-1):Math.min(termHistory.length,termHistIdx+1);
+    e.target.value=termHistory[termHistIdx]||'';return;
   }
   if(!pop.hidden&&['ArrowDown','ArrowUp','Home','End','Tab'].includes(e.key)){
     if(e.key==='Tab'){closeMenu(true);return}
@@ -363,6 +669,9 @@ function updateNotchAudio(){
   if(play){play.innerHTML=ambient.playing?ICONS.pause:ICONS.play;play.setAttribute('aria-label',ambient.playing?'Pause':'Play')}
   if(eq)eq.style.display=ambient.playing?'inline-flex':'none';
   if(pill)pill.textContent=ambient.playing?ambient.fmt(ambient.current):new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const labState=$('#lab-audio-state'),labBtn=$('#lab-audio-btn');
+  if(labState)labState.textContent=ambient.playing?'Playing':'Paused';
+  if(labBtn)labBtn.textContent=ambient.playing?'Pause ambience':'Play ambience';
 }
 function renderNotch(){
   const now=new Date();
@@ -437,10 +746,11 @@ nav.addEventListener('click',e=>{
   if(scrub){e.stopPropagation();const r=scrub.getBoundingClientRect();ambient.seek((e.clientX-r.left)/r.width)}
 });
 function init(){
+  applyGlass();
   document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=symbol(el.dataset.icon));
   renderNotch();
   dock.innerHTML=Object.entries(apps).map(([id,a])=>'<button data-app="'+id+'" aria-label="'+a.label+'"><i class="dock-art">'+artwork(a.art)+'</i><span class="dock-tip">'+a.label+'</span></button>').join('');
   $('.sidebar').innerHTML='<small>Favourites</small>'+Object.entries(apps).filter(([id])=>id!=='settings').map(([id,a])=>'<button data-app="'+id+'"><i>'+symbol(a.icon)+'</i>'+a.label+'</button>').join('');
-  theme(storage.get('vryks-appearance')==='light'?'light':'dark');clock();syncRoute();boot();
+  updateUserUI();theme(storage.get('vryks-appearance')==='light'?'light':'dark');clock();syncRoute();boot();
 }
 init();

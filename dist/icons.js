@@ -12,7 +12,13 @@ const lineArt = {
   mail:'<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="m3 7 9 7 9-7"/>',
   desktop:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/>',
   back:'<path d="m14.5 5-7 7 7 7"/>',next:'<path d="m9.5 5 7 7-7 7"/>',
-  check:'<path d="m4 12 5 5L20 6"/>'
+  check:'<path d="m4 12 5 5L20 6"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+  star:'<path d="m12 2.8 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17l-5.7 3 1.1-6.2-4.5-4.4 6.3-.9Z"/>',
+  calculator:'<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 6.5h8M8 10.5h1.5m2.5 0h1.5m2.5 0H16M8 14h1.5m2.5 0h1.5m2.5 0H16M8 17.5h1.5m2.5 0H16"/>',
+  terminal:'<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m6.5 9.5 3.5 2.5-3.5 2.5m5.5.5h5"/>',
+  lab:'<path d="M9.5 3.5h5M10.5 3.5v4.8L5.6 16.8A2.2 2.2 0 0 0 7.5 20h9a2.2 2.2 0 0 0 1.9-3.2l-4.9-8.5V3.5"/><path d="M7.5 14.5h9"/>'
 };
 function symbol(name) {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(lineArt[name]||'')+'</svg>';
@@ -43,6 +49,34 @@ function artwork(name) {
     defs=grad('base','#1675f8','#23bff7');shape=tile('base')+'<rect x="10.5" y="18.5" width="43" height="30" rx="4" fill="#fff"/><path d="m11.5 20 17.8 14.1q2.7 2.2 5.4 0L52.5 20m-41 26 13-13m15 0 13 13" stroke="#319ff4" stroke-width="1.5" fill="none"/>';
   } else if(name==='settings') {
     defs=grad('base','#eeeef1','#9d9fa6');shape=tile('base')+'<circle cx="32" cy="32" r="22" fill="#45474e" stroke="#f1f1f3"/><circle cx="32" cy="32" r="17" fill="none" stroke="#b7b8bd" stroke-width="7" stroke-dasharray="2.5 2.2"/><circle cx="32" cy="32" r="11" fill="#6e7077" stroke="#d9d9dd" stroke-width="4"/><circle cx="32" cy="32" r="6.5" fill="#3e4148"/>';
+  } else if(name==='estimator') {
+    defs=grad('base','#282d3d','#12151f')+grad('screen','#111827','#0b101b')+grad('eq','#22d3ee','#34d399');
+    shape=tile('base')
+      +'<rect x="12" y="11" width="40" height="12" rx="4" fill="'+fill('screen')+'" stroke="#fff" stroke-opacity=".16"/>'
+      +'<path d="M36 17h11" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>'
+      +'<circle cx="17" cy="31" r="4" fill="#52586a"/><circle cx="27" cy="31" r="4" fill="#52586a"/><circle cx="37" cy="31" r="4" fill="#52586a"/>'
+      +'<circle cx="17" cy="41" r="4" fill="#52586a"/><circle cx="27" cy="41" r="4" fill="#52586a"/><circle cx="37" cy="41" r="4" fill="#52586a"/>'
+      +'<rect x="13" y="47" width="18" height="7" rx="3.5" fill="#52586a"/><circle cx="37" cy="50.5" r="3.5" fill="#52586a"/>'
+      +'<rect x="44" y="27" width="8" height="27" rx="4" fill="'+fill('eq')+'" stroke="#fff" stroke-opacity=".4"/>';
+  } else if(name==='terminal') {
+    defs=grad('base','#2d313d','#111319')+grad('inner','#151821','#080a0f')+grad('prompt','#22d3ee','#34d399');
+    shape=tile('base')+'<rect x="8.5" y="9" width="47" height="46" rx="9" fill="'+fill('inner')+'" stroke="#fff" stroke-opacity=".16"/>'
+      +'<path d="m17 24 8 6.5-8 6.5" fill="none" stroke="'+fill('prompt')+'" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
+      +'<rect x="29" y="34" width="14" height="3.2" rx="1.6" fill="#e2e8f0" opacity=".9"/>'
+      +'<circle cx="15" cy="14.5" r="1.6" fill="#ff5f57"/><circle cx="20.5" cy="14.5" r="1.6" fill="#febc2e"/><circle cx="26" cy="14.5" r="1.6" fill="#28c840"/>';
+  } else if(name==='portal') {
+    defs=grad('base','#154863','#0c192b')+grad('glow','#22d3ee','#34d399')+grad('glass','#ffffff','#b7f7eb')+'<clipPath id="'+id+'clip"><rect x="4" y="4" width="56" height="56" rx="13.2"/></clipPath>';
+    shape=tile('base')
+      +'<g clip-path="url(#'+id+'clip)"><circle cx="22" cy="16" r="18" fill="'+fill('glow')+'" opacity=".22"/></g>'
+      +'<rect x="11" y="14" width="42" height="36" rx="9" fill="'+fill('glass')+'" fill-opacity=".14" stroke="#7dd3fc" stroke-opacity=".55" stroke-width="1.2"/>'
+      +'<circle cx="32" cy="27" r="6.2" fill="'+fill('glow')+'"/>'
+      +'<path d="M20 43.5c1.4-6.8 22.6-6.8 24 0Z" fill="'+fill('glow')+'" opacity=".92"/>';
+  } else if(name==='lab') {
+    defs=grad('base','#1f1d38','#0b101d')+grad('pane1','#22d3ee','#60a5fa')+grad('pane2','#34d399','#22d3ee')+grad('pane3','#c084fc','#60a5fa');
+    shape=tile('base')
+      +'<rect x="13" y="13" width="24" height="24" rx="7" fill="'+fill('pane3')+'" fill-opacity=".62" stroke="#fff" stroke-opacity=".45"/>'
+      +'<rect x="20" y="20" width="24" height="24" rx="7" fill="'+fill('pane1')+'" fill-opacity=".68" stroke="#fff" stroke-opacity=".6"/>'
+      +'<rect x="27" y="27" width="24" height="24" rx="7" fill="'+fill('pane2')+'" fill-opacity=".78" stroke="#fff" stroke-opacity=".75"/>';
   }
   return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs>'+defs+'</defs>'+shape+'</svg>';
 }

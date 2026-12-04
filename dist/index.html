@@ -25,6 +25,7 @@
       <nav class="notch-nav" id="studio-nav" aria-label="Studio navigation" inert></nav>
     </div>
     <div class="tray">
+      <button class="user-pill" id="user-pill" data-action="login" aria-label="Sign in to VRYKS Studio" title="Sign in"><i data-icon="lock"></i><span>Sign in</span></button>
       <button class="appearance" data-action="theme" aria-label="Switch appearance"></button>
       <button data-action="search" aria-label="Search the studio" title="Search the studio"><i data-icon="search"></i></button>
       <button data-action="menu" aria-label="Desktop options" title="Desktop options" aria-haspopup="menu"><i data-icon="controls"></i></button>
@@ -34,7 +35,12 @@
   <main class="desktop" aria-label="VRYKS marketing studio">
     <section class="hero" aria-label="Studio desktop">
       <time class="clock" id="clock" aria-label="Local time"></time>
-      <button class="explore" data-app="services"><i data-icon="folder-line"></i>Explore services</button>
+      <div class="hero-strip" role="group" aria-label="Quick launch">
+        <button class="explore" data-app="services"><i data-icon="folder-line"></i>Explore services</button>
+        <button class="quick-pill" data-app="estimator"><i data-icon="calculator"></i>Scope Estimator</button>
+        <button class="quick-pill" data-app="terminal"><i data-icon="terminal"></i>Terminal</button>
+        <button class="quick-pill" data-app="lab"><i data-icon="lab"></i>Glass Lab</button>
+      </div>
     </section>
     <section class="app-window" id="app-window" aria-label="Studio Finder" hidden>
       <div class="window-rail">
@@ -55,6 +61,46 @@
   <div id="search-layer" class="search-layer" hidden><section class="spotlight" role="dialog" aria-modal="true" aria-label="Search the studio">
     <div class="search-input"><i data-icon="search"></i><input id="search-field" type="search" autocomplete="off" placeholder="Search the studio" aria-label="Search services and projects"><button data-action="exit-search" aria-label="Close search">Esc</button></div><div id="results"></div>
   </section></div>
+  <div id="login-layer" class="login-layer" hidden>
+    <button type="button" class="login-guest" data-action="exit-login" aria-label="Continue as guest"><span>Continue as guest</span><span class="login-guest__x" aria-hidden="true">×</span></button>
+    <section class="login-card" role="dialog" aria-modal="true" aria-labelledby="login-heading">
+      <div class="login-sheen" aria-hidden="true"></div>
+      <div class="login-head">
+        <h2 id="login-heading">Welcome back</h2>
+        <p id="login-sub">Sign in to your account</p>
+      </div>
+      <form class="login-form" id="login-form" novalidate>
+        <div class="login-field-wrap">
+          <label class="login-field" for="login-email">
+            <span class="login-field__label">Email</span>
+            <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@studio.com" required>
+          </label>
+          <button type="submit" class="login-submit" aria-label="Continue with email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+        <p class="login-error" id="login-error" role="status" aria-live="polite" hidden></p>
+      </form>
+      <div class="login-divider" aria-hidden="true"><span>OR</span></div>
+      <div class="login-providers">
+        <button type="button" class="login-oauth" data-oauth="google">
+          <span class="login-oauth__left">
+            <svg class="oauth-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 5.04c1.64 0 3.12.56 4.28 1.67l3.2-3.2C17.54 1.7 15 1 12 1 7.36 1 3.36 3.66 1.41 7.53l3.73 2.9C6.02 7.26 8.76 5.04 12 5.04Z"/><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09Z"/><path fill="#FBBC05" d="M5.14 14.57A6.98 6.98 0 0 1 4.78 12c0-.9.15-1.77.36-2.57V6.66H1.41A11 11 0 0 0 .25 12c0 1.77.43 3.45 1.16 4.94l3.73-2.37Z"/><path fill="#34A853" d="M12 23c3.24 0 5.95-1.07 7.93-2.9l-3.57-2.77c-1.07.72-2.44 1.15-4.36 1.15-3.24 0-5.98-2.22-6.86-5.21H1.41v2.83C3.36 20.34 7.36 23 12 23Z"/></svg>
+            <span>Continue with Google</span>
+          </span>
+          <span class="login-oauth__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+        </button>
+        <button type="button" class="login-oauth" data-oauth="x">
+          <span class="login-oauth__left">
+            <svg class="oauth-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            <span>Continue with X</span>
+          </span>
+          <span class="login-oauth__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+      <p class="login-footer"><span id="login-footer-q">Don't have an account?</span> <button type="button" class="login-toggle" id="login-toggle">Sign up</button></p>
+    </section>
+  </div>
   <div class="menu-pop" id="menu-pop" role="menu" aria-label="Studio options" hidden></div>
 </body>
 </html>
