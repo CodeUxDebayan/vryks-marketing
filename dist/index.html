@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#161925">
-  <meta name="description" content="Explore marketing services, selected projects and project briefs from the VRYKS creative studio.">
+  <meta name="theme-color" content="#0b0d14">
+  <meta name="description" content="Explore marketing services, growth playbooks, case studies and project briefs from the VRYKS creative studio.">
   <title>VRYKS — Marketing Studio</title>
   <link rel="icon" href="assets/v-mark.png">
   <link rel="preload" as="image" href="assets/wallpaper-dark.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/wallpaper-light.jpg">
   <link rel="stylesheet" href="desktop.css">
-  <script>try{if(!sessionStorage.getItem('vryks-started')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('starting');document.documentElement.dataset.theme=localStorage.getItem('vryks-appearance')||'dark'}catch{}</script>
+  <script>try{if(!sessionStorage.getItem('vryks-unlocked')){document.documentElement.classList.add('locked');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('starting')}document.documentElement.dataset.theme=localStorage.getItem('vryks-appearance')||'dark'}catch{}</script>
   <script defer src="icons.js"></script>
   <script defer src="desktop.js"></script>
 </head>
@@ -18,89 +18,96 @@
   <div class="boot" aria-hidden="true"><img src="assets/v-mark.png" alt=""><span class="boot-track"></span></div>
   <img class="wallpaper wallpaper-dark" src="assets/wallpaper-dark.jpg" fetchpriority="high" alt="">
   <img class="wallpaper wallpaper-light" src="assets/wallpaper-light.jpg" alt="">
-  <header class="menubar" aria-label="Desktop controls">
-    <button class="studio-button" data-app="notes" aria-label="About VRYKS" title="About VRYKS"><img src="assets/v-mark.png" alt=""></button>
+
+  <header class="menubar" aria-label="Desktop menu bar">
+    <div class="menubar-left">
+      <button class="studio-button" id="apple-menu-btn" data-topmenu="apple" aria-label="VRYKS Studio Menu" aria-haspopup="menu" title="VRYKS Studio"><img src="assets/v-mark.png" alt=""></button>
+      <nav class="app-menus" id="app-menus" aria-label="Active application menus"></nav>
+    </div>
+
     <div class="notch-area">
       <button class="notch" id="notch" aria-label="Open studio navigation" aria-expanded="false" aria-controls="studio-nav" title="Studio navigation"><span class="lens"></span><span class="notch-handle"></span><span class="notch-eq" aria-hidden="true"><span></span><span></span><span></span></span></button>
       <nav class="notch-nav" id="studio-nav" aria-label="Studio navigation" inert></nav>
     </div>
-    <div class="tray">
-      <button class="user-pill" id="user-pill" data-action="login" aria-label="Sign in to VRYKS Studio" title="Sign in"><i data-icon="lock"></i><span>Sign in</span></button>
-      <button class="appearance" data-action="theme" aria-label="Switch appearance"></button>
-      <button data-action="search" aria-label="Search the studio" title="Search the studio"><i data-icon="search"></i></button>
-      <button data-action="menu" aria-label="Desktop options" title="Desktop options" aria-haspopup="menu"><i data-icon="controls"></i></button>
-      <span class="menubar-clock" id="menubar-clock" aria-hidden="true"></span>
+
+    <div class="tray" aria-label="System status">
+      <button class="tray-btn tray-battery" id="tray-battery" data-tray="battery" aria-label="Battery status" aria-haspopup="dialog" title="Battery"><span class="battery-pct" id="battery-pct">97%</span><i data-icon="battery"></i></button>
+      <button class="tray-btn" id="tray-wifi" data-tray="wifi" aria-label="Wi-Fi: VRYKS-Network" aria-haspopup="dialog" title="Wi-Fi: Connected to VRYKS-Network"><i data-icon="wifi"></i></button>
+      <button class="tray-btn" id="tray-sound" data-tray="sound" aria-label="Sound" aria-haspopup="dialog" title="Sound"><i data-icon="volume"></i></button>
+      <button class="tray-btn" data-action="search" aria-label="Spotlight Search" title="Spotlight Search (⌘K)"><i data-icon="search"></i></button>
+      <button class="tray-btn" id="tray-control" data-tray="control" aria-label="Control Center" aria-haspopup="dialog" title="Control Center"><i data-icon="controls"></i></button>
+      <button class="user-pill" id="user-pill" data-action="login" aria-label="Switch user or lock screen" title="Switch User / Lock Screen"><i data-icon="user"></i><span>VRYKS</span></button>
+      <button class="tray-clock" id="tray-calendar" data-tray="calendar" aria-label="Calendar and time" aria-haspopup="dialog" title="Calendar & Studio Schedule"><span class="menubar-clock" id="menubar-clock"></span></button>
     </div>
   </header>
+
   <main class="desktop" aria-label="VRYKS marketing studio">
-    <section class="hero" aria-label="Studio desktop">
-      <time class="clock" id="clock" aria-label="Local time"></time>
-      <div class="hero-strip" role="group" aria-label="Quick launch">
-        <button class="explore" data-app="services"><i data-icon="folder-line"></i>Explore services</button>
-        <button class="quick-pill" data-app="estimator"><i data-icon="calculator"></i>Scope Estimator</button>
-        <button class="quick-pill" data-app="terminal"><i data-icon="terminal"></i>Terminal</button>
-        <button class="quick-pill" data-app="lab"><i data-icon="lab"></i>Glass Lab</button>
-      </div>
+    <section class="desktop-surface" id="desktop-surface" aria-label="Studio desktop">
+      <div class="desktop-icons" id="desktop-icons" role="list" aria-label="Desktop folders and documents"></div>
+      <aside class="desktop-widgets" id="desktop-widgets" aria-label="Studio widgets"></aside>
     </section>
-    <section class="app-window" id="app-window" aria-label="Studio Finder" hidden>
-      <div class="window-rail">
-        <div class="traffic"><button data-action="close" aria-label="Close window">×</button><button data-action="minimize" aria-label="Minimize window">−</button><button data-action="zoom" aria-label="Zoom window">+</button></div>
-        <nav class="sidebar" aria-label="Studio locations"></nav>
-      </div>
-      <div class="pane">
-        <header class="titlebar" id="window-handle">
-          <div class="history-controls"><button data-action="back" aria-label="Previous folder"><i data-icon="back"></i></button><button data-action="forward" aria-label="Next folder"><i data-icon="next"></i></button></div>
-          <strong id="window-title"></strong>
-          <button class="window-search" data-action="search" aria-label="Search this studio"><i data-icon="search"></i></button>
-        </header>
-        <article id="window-content" tabindex="-1"></article>
-      </div>
-    </section>
+    <div class="window-layer" id="window-layer" aria-label="Open application windows"></div>
   </main>
-  <div class="dock-edge" id="dock-edge"><button class="dock-handle" aria-label="Show dock" aria-expanded="false" aria-controls="dock"><span></span></button><nav class="dock" id="dock" aria-label="Studio dock" inert></nav></div>
+
+  <div class="dock-edge visible" id="dock-edge">
+    <nav class="dock" id="dock" aria-label="Studio dock"></nav>
+  </div>
+
+  <div class="tray-pop" id="tray-pop" role="dialog" aria-label="Control popover" hidden></div>
+
   <div id="search-layer" class="search-layer" hidden><section class="spotlight" role="dialog" aria-modal="true" aria-label="Search the studio">
-    <div class="search-input"><i data-icon="search"></i><input id="search-field" type="search" autocomplete="off" placeholder="Search the studio" aria-label="Search services and projects"><button data-action="exit-search" aria-label="Close search">Esc</button></div><div id="results"></div>
+    <div class="search-input"><i data-icon="search"></i><input id="search-field" type="search" autocomplete="off" placeholder="Search services, playbooks, projects…" aria-label="Search services, playbooks and projects"><button data-action="exit-search" aria-label="Close search">Esc</button></div><div id="results"></div>
   </section></div>
-  <div id="login-layer" class="login-layer" hidden>
-    <button type="button" class="login-guest" data-action="exit-login" aria-label="Continue as guest"><span>Continue as guest</span><span class="login-guest__x" aria-hidden="true">×</span></button>
-    <section class="login-card" role="dialog" aria-modal="true" aria-labelledby="login-heading">
-      <div class="login-sheen" aria-hidden="true"></div>
-      <div class="login-head">
-        <h2 id="login-heading">Welcome back</h2>
-        <p id="login-sub">Sign in to your account</p>
+
+  <div id="login-layer" class="login-layer" role="dialog" aria-modal="true" aria-labelledby="sys-login-name" hidden>
+    <div class="sys-login-bar">
+      <span class="sys-login-status"><i data-icon="wifi"></i><span>VRYKS-Network</span></span>
+      <span class="sys-login-status"><span id="sys-login-bat">97%</span><i data-icon="battery"></i></span>
+      <button type="button" class="sys-login-theme" data-action="theme" aria-label="Switch appearance" title="Switch appearance"><i data-icon="sun"></i></button>
+    </div>
+
+    <div class="sys-login-clock" aria-hidden="true">
+      <div class="sys-login-date" id="sys-login-date"></div>
+      <time class="sys-login-time" id="sys-login-time"></time>
+    </div>
+
+    <section class="sys-login-box">
+      <div class="sys-avatar" id="sys-avatar">
+        <img src="assets/v-mark.png" alt="VRYKS Studio">
+        <span class="sys-avatar-guest" aria-hidden="true"><i data-icon="user"></i></span>
       </div>
-      <form class="login-form" id="login-form" novalidate>
-        <div class="login-field-wrap">
-          <label class="login-field" for="login-email">
-            <span class="login-field__label">Email</span>
-            <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@studio.com" required>
-          </label>
-          <button type="submit" class="login-submit" aria-label="Continue with email">
+      <h2 class="sys-login-name" id="sys-login-name">VRYKS Studio</h2>
+      <p class="sys-login-sub" id="sys-login-sub">Marketing Workstation · VRYKS OS</p>
+
+      <form class="sys-login-form" id="login-form" novalidate>
+        <div class="sys-pill-wrap">
+          <input id="login-input" name="identity" type="text" autocomplete="name" maxlength="64" placeholder="Enter name or press Return" aria-label="User name or passcode">
+          <button type="submit" class="sys-unlock-btn" aria-label="Log in to desktop">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
           </button>
         </div>
-        <p class="login-error" id="login-error" role="status" aria-live="polite" hidden></p>
+        <p class="sys-login-hint" id="sys-login-hint">Press Return or click → to log in to VRYKS OS</p>
       </form>
-      <div class="login-divider" aria-hidden="true"><span>OR</span></div>
-      <div class="login-providers">
-        <button type="button" class="login-oauth" data-oauth="google">
-          <span class="login-oauth__left">
-            <svg class="oauth-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 5.04c1.64 0 3.12.56 4.28 1.67l3.2-3.2C17.54 1.7 15 1 12 1 7.36 1 3.36 3.66 1.41 7.53l3.73 2.9C6.02 7.26 8.76 5.04 12 5.04Z"/><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09Z"/><path fill="#FBBC05" d="M5.14 14.57A6.98 6.98 0 0 1 4.78 12c0-.9.15-1.77.36-2.57V6.66H1.41A11 11 0 0 0 .25 12c0 1.77.43 3.45 1.16 4.94l3.73-2.37Z"/><path fill="#34A853" d="M12 23c3.24 0 5.95-1.07 7.93-2.9l-3.57-2.77c-1.07.72-2.44 1.15-4.36 1.15-3.24 0-5.98-2.22-6.86-5.21H1.41v2.83C3.36 20.34 7.36 23 12 23Z"/></svg>
-            <span>Continue with Google</span>
-          </span>
-          <span class="login-oauth__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+    </section>
+
+    <div class="sys-login-footer">
+      <div class="sys-user-switch" role="group" aria-label="Select system user">
+        <button type="button" class="sys-user-opt active" data-sys-account="studio">
+          <span class="sys-user-opt__circle"><img src="assets/v-mark.png" alt=""></span>
+          <span>VRYKS Studio</span>
         </button>
-        <button type="button" class="login-oauth" data-oauth="x">
-          <span class="login-oauth__left">
-            <svg class="oauth-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            <span>Continue with X</span>
-          </span>
-          <span class="login-oauth__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+        <button type="button" class="sys-user-opt" data-sys-account="guest">
+          <span class="sys-user-opt__circle"><i data-icon="user"></i></span>
+          <span>Guest User</span>
         </button>
       </div>
-      <p class="login-footer"><span id="login-footer-q">Don't have an account?</span> <button type="button" class="login-toggle" id="login-toggle">Sign up</button></p>
-    </section>
+      <div class="sys-power-row">
+        <button type="button" class="sys-power-btn" data-action="sys-sleep"><span>Sleep</span></button>
+        <button type="button" class="sys-power-btn" data-action="sys-restart"><span>Restart</span></button>
+      </div>
+    </div>
   </div>
-  <div class="menu-pop" id="menu-pop" role="menu" aria-label="Studio options" hidden></div>
+
+  <div class="menu-pop" id="menu-pop" role="menu" aria-label="Menu" hidden></div>
 </body>
 </html>
