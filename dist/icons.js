@@ -34,7 +34,12 @@ const lineArt = {
   bluetooth:'<path d="m6.5 7 11 10-5.5 4.5V2.5L17.5 7l-11 10"/>',
   airdrop:'<path d="M6.8 17.8a7.5 7.5 0 1 1 10.4 0M9.4 15.3a4 4 0 1 1 5.2 0"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
   sparkles:'<path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/>',
-  sliders:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/>'
+  sliders:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/>',
+  fullscreen:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
+  wallpaper:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15.5-5-4.5-6.5 6.5-2.5-2.2L3 19"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.7"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/>',
+  briefcase:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2M3 12h18"/>'
 };
 
 function symbol(name) {
@@ -162,8 +167,8 @@ function artwork(name) {
       + '<path d="M10 10.5Q32 14 54 10.5" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1.5"/>'
       + '<path d="m16.5 20.5 7 5.2-7 5.2" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
       + '<rect x="26.5" y="29" width="11" height="2.8" rx="1.4" fill="#f8fafc"/>';
-  } else if (name === 'portal') {
-    /* Authentic macOS Safari-inspired Client Portal compass icon */
+  } else if (name === 'portal' || name === 'site') {
+    /* Authentic macOS Safari-inspired compass icon */
     defs = grad('base', '#ffffff', '#e9edf5') + rgrad('dial', '#54c8ff', '#1b85fa', '#0c5ce6');
     shape =
       tile('base', 'rgba(255,255,255,.8)')
@@ -172,6 +177,12 @@ function artwork(name) {
       + '<polygon points="44,20 35,35 20,44 29,29" fill="#ffffff"/>'
       + '<polygon points="44,20 35,35 29,29" fill="#ff3b30"/>'
       + '<circle cx="32" cy="32" r="2.2" fill="#e2e8f0"/>';
+  } else if (name === 'about') {
+    defs = grad('base', '#4f46e5', '#1d4ed8');
+    shape =
+      tile('base', 'rgba(255,255,255,.5)')
+      + '<circle cx="32" cy="24" r="7.5" fill="#ffffff" opacity=".95"/>'
+      + '<path d="M17 48c1.5-12 28.5-12 30 0Z" fill="#ffffff" opacity=".95"/>';
   } else if (name === 'lab') {
     defs = grad('base', '#262344', '#0e1324') + grad('pane1', '#38bdf8', '#60a5fa') + grad('pane2', '#34d399', '#22d3ee') + grad('pane3', '#c084fc', '#818cf8');
     shape =

@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b0d14">
-  <meta name="description" content="Explore marketing services, growth playbooks, case studies and project briefs from the VRYKS creative studio.">
-  <title>VRYKS — Marketing Studio</title>
+  <meta name="description" content="VRYKS Marketing builds the brand people remember and the funnel that makes them buy, then proves it with real numbers every month.">
+  <title>Marketing Studio for Founders and Brands | VRYKS Marketing</title>
   <link rel="icon" href="assets/v-mark.png">
   <link rel="preload" as="image" href="assets/wallpaper-dark.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/wallpaper-light.jpg">
   <link rel="stylesheet" href="desktop.css">
   <script>try{if(!sessionStorage.getItem('vryks-unlocked')){document.documentElement.classList.add('locked');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('starting')}document.documentElement.dataset.theme=localStorage.getItem('vryks-appearance')||'dark'}catch{}</script>
   <script defer src="icons.js"></script>
+  <script defer src="content.js"></script>
   <script defer src="desktop.js"></script>
 </head>
 <body>
@@ -32,12 +33,12 @@
 
     <div class="tray" aria-label="System status">
       <button class="tray-btn tray-battery" id="tray-battery" data-tray="battery" aria-label="Battery status" aria-haspopup="dialog" title="Battery"><span class="battery-pct" id="battery-pct">97%</span><i data-icon="battery"></i></button>
-      <button class="tray-btn" id="tray-wifi" data-tray="wifi" aria-label="Wi-Fi: VRYKS-Network" aria-haspopup="dialog" title="Wi-Fi: Connected to VRYKS-Network"><i data-icon="wifi"></i></button>
+      <button class="tray-btn" id="tray-wifi" data-tray="wifi" aria-label="Wi-Fi: VRYKS Marketing" aria-haspopup="dialog" title="Wi-Fi: VRYKS Marketing"><i data-icon="wifi"></i></button>
       <button class="tray-btn" id="tray-sound" data-tray="sound" aria-label="Sound" aria-haspopup="dialog" title="Sound"><i data-icon="volume"></i></button>
-      <button class="tray-btn" data-action="search" aria-label="Spotlight Search" title="Spotlight Search (⌘K)"><i data-icon="search"></i></button>
+      <button class="tray-btn" data-action="search" aria-label="Spotlight Search" title="Spotlight Search"><i data-icon="search"></i></button>
       <button class="tray-btn" id="tray-control" data-tray="control" aria-label="Control Center" aria-haspopup="dialog" title="Control Center"><i data-icon="controls"></i></button>
       <button class="user-pill" id="user-pill" data-action="login" aria-label="Switch user or lock screen" title="Switch User / Lock Screen"><i data-icon="user"></i><span>VRYKS</span></button>
-      <button class="tray-clock" id="tray-calendar" data-tray="calendar" aria-label="Calendar and time" aria-haspopup="dialog" title="Calendar & Studio Schedule"><span class="menubar-clock" id="menubar-clock"></span></button>
+      <button class="tray-clock" id="tray-calendar" data-tray="calendar" aria-label="Kolkata IST and Studio Schedule" aria-haspopup="dialog" title="Kolkata IST · Studio open"><span class="menubar-clock" id="menubar-clock"></span></button>
     </div>
   </header>
 
@@ -56,12 +57,12 @@
   <div class="tray-pop" id="tray-pop" role="dialog" aria-label="Control popover" hidden></div>
 
   <div id="search-layer" class="search-layer" hidden><section class="spotlight" role="dialog" aria-modal="true" aria-label="Search the studio">
-    <div class="search-input"><i data-icon="search"></i><input id="search-field" type="search" autocomplete="off" placeholder="Search services, playbooks, projects…" aria-label="Search services, playbooks and projects"><button data-action="exit-search" aria-label="Close search">Esc</button></div><div id="results"></div>
+    <div class="search-input"><i data-icon="search"></i><input id="search-field" type="search" autocomplete="off" placeholder="Search pages, services, cases, studio notes..." aria-label="Search pages, services, cases and studio notes"><button data-action="exit-search" aria-label="Close search">Esc</button></div><div id="results"></div>
   </section></div>
 
   <div id="login-layer" class="login-layer" role="dialog" aria-modal="true" aria-labelledby="sys-login-name" hidden>
     <div class="sys-login-bar">
-      <span class="sys-login-status"><i data-icon="wifi"></i><span>VRYKS-Network</span></span>
+      <span class="sys-login-status"><i data-icon="wifi"></i><span>VRYKS Marketing</span></span>
       <span class="sys-login-status"><span id="sys-login-bat">97%</span><i data-icon="battery"></i></span>
       <button type="button" class="sys-login-theme" data-action="theme" aria-label="Switch appearance" title="Switch appearance"><i data-icon="sun"></i></button>
     </div>
@@ -73,20 +74,20 @@
 
     <section class="sys-login-box">
       <div class="sys-avatar" id="sys-avatar">
-        <img src="assets/v-mark.png" alt="VRYKS Studio">
+        <img src="assets/v-mark.png" alt="VRYKS Marketing">
         <span class="sys-avatar-guest" aria-hidden="true"><i data-icon="user"></i></span>
       </div>
-      <h2 class="sys-login-name" id="sys-login-name">VRYKS Studio</h2>
-      <p class="sys-login-sub" id="sys-login-sub">Marketing Workstation · VRYKS OS</p>
+      <h2 class="sys-login-name" id="sys-login-name">VRYKS Marketing</h2>
+      <p class="sys-login-sub" id="sys-login-sub">Look like a film. Sell like a funnel.</p>
 
       <form class="sys-login-form" id="login-form" novalidate>
         <div class="sys-pill-wrap">
-          <input id="login-input" name="identity" type="text" autocomplete="name" maxlength="64" placeholder="Enter name or press Return" aria-label="User name or passcode">
+          <input id="login-input" name="identity" type="text" autocomplete="name" maxlength="64" placeholder="Enter name or press Space / Return" aria-label="User name or passcode">
           <button type="submit" class="sys-unlock-btn" aria-label="Log in to desktop">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
           </button>
         </div>
-        <p class="sys-login-hint" id="sys-login-hint">Press Return or click → to log in to VRYKS OS</p>
+        <p class="sys-login-hint" id="sys-login-hint">Click anywhere, scroll, or press Space / Return to unlock desktop</p>
       </form>
     </section>
 
