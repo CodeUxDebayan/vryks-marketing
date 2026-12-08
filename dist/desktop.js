@@ -98,11 +98,22 @@ const termHistory = [];
 let termHistIdx = -1;
 
 /* Wallpapers & System State */
-const WALLPAPERS = [
-  { id: 'obsidian', name: 'Dark Obsidian', theme: 'dark', src: 'assets/wallpaper-dark.jpg' },
-  { id: 'studio',   name: 'Studio Light',  theme: 'light', src: 'assets/wallpaper-light.jpg' },
-  { id: 'coast',    name: 'Coastal Dusk',  theme: 'dark', src: 'assets/coast.jpg' }
-];
+const WALLPAPER_SETS = {
+  dark: [
+    { id: 'obsidian', name: 'Dark Obsidian', src: 'assets/wallpaper-dark.jpg' },
+    { id: 'dark1',    name: 'Dark 1',        src: 'assets/wallpapers/dark1.webp' },
+    { id: 'dark2',    name: 'Dark 2',        src: 'assets/wallpapers/dark2.webp' },
+    { id: 'dark3',    name: 'Dark 3',        src: 'assets/wallpapers/dark3.webp' },
+    { id: 'dark4',    name: 'Dark 4',        src: 'assets/wallpapers/dark4.webp' }
+  ],
+  light: [
+    { id: 'studio',   name: 'Studio Light',  src: 'assets/wallpaper-light.jpg' },
+    { id: 'light1',   name: 'Light 1',       src: 'assets/wallpapers/light1.webp' },
+    { id: 'light2',   name: 'Light 2',       src: 'assets/wallpapers/light2.webp' },
+    { id: 'light3',   name: 'Light 3',       src: 'assets/wallpapers/light3.webp' },
+    { id: 'light4',   name: 'Light 4',       src: 'assets/wallpapers/light4.webp' }
+  ]
+};
 
 const sysState = {
   wifiOn: true,
@@ -120,10 +131,15 @@ const sysState = {
   batteryPct: 97,
   powerSource: 'Battery',
   lowPower: false,
-  wallpaperId: storage.get('vryks-wallpaper') || 'obsidian',
+  wallpaperIdx: {
+    dark: Math.max(0, Number(storage.get('vryks-wp-dark')) || 0) % 5,
+    light: Math.max(0, Number(storage.get('vryks-wp-light')) || 0) % 5
+  },
   wallpaperDim: 0,
   calOffset: 0
 };
+
+let wallpaperTimer = 0;
 
 const glassState = {
   blur: Math.min(48, Math.max(18, Number(storage.get('vryks-glass-blur')) || 32)),
@@ -136,29 +152,46 @@ function applyGlass() {
   document.documentElement.style.setProperty('--wallpaper-dim', String(sysState.wallpaperDim));
 }
 
-function applyWallpaper(id) {
-  const wp = WALLPAPERS.find(w => w.id === id) || WALLPAPERS[0];
-  sysState.wallpaperId = wp.id;
-  storage.set('vryks-wallpaper', wp.id);
-  const darkImg = $('.wallpaper-dark');
-  const lightImg = $('.wallpaper-light');
-  if (wp.id === 'coast' && darkImg) {
-    darkImg.src = wp.src;
-    setTheme('dark');
-  } else if (wp.id === 'studio') {
-    if (darkImg) darkImg.src = 'assets/wallpaper-dark.jpg';
-    if (lightImg) lightImg.src = 'assets/wallpaper-light.jpg';
-    setTheme('light');
-  } else {
-    if (darkImg) darkImg.src = 'assets/wallpaper-dark.jpg';
-    setTheme('dark');
+function getActiveMode() {
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+function getCurrentWallpaper(mode = getActiveMode()) {
+  const list = WALLPAPER_SETS[mode] || WALLPAPER_SETS.dark;
+  const idx = (sysState.wallpaperIdx[mode] || 0) % list.length;
+  return list[idx];
+}
+
+function applyWallpaperForMode(mode = getActiveMode()) {
+  const wp = getCurrentWallpaper(mode);
+  const img = mode === 'light' ? $('.wallpaper-light') : $('.wallpaper-dark');
+  if (img && img.getAttribute('src') !== wp.src) {
+    const pre = new Image();
+    pre.onload = () => { img.src = wp.src; };
+    pre.src = wp.src;
+    if (pre.complete) img.src = wp.src;
   }
 }
 
+function resetWallpaperSlideshow() {
+  clearInterval(wallpaperTimer);
+  wallpaperTimer = setInterval(() => {
+    const mode = getActiveMode();
+    const list = WALLPAPER_SETS[mode];
+    sysState.wallpaperIdx[mode] = ((sysState.wallpaperIdx[mode] || 0) + 1) % list.length;
+    storage.set('vryks-wp-' + mode, String(sysState.wallpaperIdx[mode]));
+    applyWallpaperForMode(mode);
+    if (activeTray === 'control') trayPop.innerHTML = renderTrayContent('control');
+  }, 60000);
+}
+
 function cycleWallpaper() {
-  const idx = WALLPAPERS.findIndex(w => w.id === sysState.wallpaperId);
-  const next = WALLPAPERS[(idx + 1) % WALLPAPERS.length];
-  applyWallpaper(next.id);
+  const mode = getActiveMode();
+  const list = WALLPAPER_SETS[mode];
+  sysState.wallpaperIdx[mode] = ((sysState.wallpaperIdx[mode] || 0) + 1) % list.length;
+  storage.set('vryks-wp-' + mode, String(sysState.wallpaperIdx[mode]));
+  applyWallpaperForMode(mode);
+  resetWallpaperSlideshow();
 }
 
 function toggleFullScreen() {
@@ -2018,7 +2051,7 @@ function renderTrayContent(kind) {
   if (kind === 'control') {
     const themeNow = document.documentElement.dataset.theme || 'dark';
     const isFull = !!document.fullscreenElement;
-    const wpName = (WALLPAPERS.find(w => w.id === sysState.wallpaperId) || WALLPAPERS[0]).name;
+    const wpName = getCurrentWallpaper(themeNow).name;
     return '<div class="cc-layout">'
         + '<div class="cc-card cc-stack">'
           + '<button type="button" class="cc-tile-flat" data-sys="toggle-wifi"><span class="' + (sysState.wifiOn ? 'tp-badge-on' : 'tp-badge-off') + '">' + symbol('wifi') + '</span><span><strong>Wi-Fi</strong><small>' + (sysState.wifiOn ? 'Connected' : 'Off') + '</small></span></button>'
@@ -2826,7 +2859,9 @@ function init() {
   updateUserUI();
   updateTrayIcons();
   theme(storage.get('vryks-appearance') === 'light' ? 'light' : 'dark');
-  if (sysState.wallpaperId === 'coast') applyWallpaper('coast');
+  applyWallpaperForMode('dark');
+  applyWallpaperForMode('light');
+  resetWallpaperSlideshow();
   clock();
   boot();
 
