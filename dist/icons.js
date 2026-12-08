@@ -39,7 +39,12 @@ const lineArt = {
   wallpaper:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15.5-5-4.5-6.5 6.5-2.5-2.2L3 19"/>',
   globe:'<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.7"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/>',
-  briefcase:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2M3 12h18"/>'
+  briefcase:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2M3 12h18"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0 2 5.3"/><path d="M20 4v7h-7"/>',
+  sidebar:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M5.5 8h1.5M5.5 11.5h1.5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".8" fill="currentColor" stroke="none"/>',
+  send:'<path d="m21 3-9.5 18-2.5-7L2 11.5 21 3Z"/><path d="M21 3 9 14"/>'
 };
 
 function symbol(name) {
@@ -177,6 +182,32 @@ function artwork(name) {
       + '<polygon points="44,20 35,35 20,44 29,29" fill="#ffffff"/>'
       + '<polygon points="44,20 35,35 29,29" fill="#ff3b30"/>'
       + '<circle cx="32" cy="32" r="2.2" fill="#e2e8f0"/>';
+  } else if (name === 'webloc') {
+    defs = grad('doc', '#ffffff', '#f3f4f6', '#e2e5ea') + grad('fold', '#e5e7eb', '#cbd5e1') + rgrad('dial', '#54c8ff', '#1b85fa', '#0c5ce6');
+    shape =
+      '<path d="M12 4h27l13 13v41a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="' + fill('doc') + '" stroke="#c7ccd4" stroke-width="1"/>'
+      + '<path d="M39 4v10a3 3 0 0 0 3 3h10Z" fill="' + fill('fold') + '"/>'
+      + '<circle cx="32" cy="36" r="11" fill="' + fill('dial') + '"/>'
+      + '<polygon points="38,30 33.5,37.5 26,42 30.5,34.5" fill="#ffffff"/>'
+      + '<polygon points="38,30 33.5,37.5 30.5,34.5" fill="#ff3b30"/>';
+  } else if (name === 'imgfile') {
+    defs = grad('doc', '#ffffff', '#eef2f6') + grad('sky', '#38bdf8', '#2563eb');
+    shape =
+      '<rect x="10" y="6" width="44" height="52" rx="4" fill="' + fill('doc') + '" stroke="#cbd5e1" stroke-width="1.2"/>'
+      + '<rect x="14" y="10" width="36" height="32" rx="2" fill="' + fill('sky') + '"/>'
+      + '<circle cx="24" cy="20" r="3.5" fill="#fde047"/>'
+      + '<path d="M14 38l10-9 7 6 6-5 13 10v2H14Z" fill="#0f172a" opacity=".55"/>'
+      + '<text x="32" y="52" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="7" font-weight="700" fill="#475569">WEBP</text>';
+  } else if (name === 'editor') {
+    defs = grad('base', '#2b2d30', '#1b1d20');
+    shape =
+      tile('base', 'rgba(255,255,255,.22)')
+      + '<g stroke-linecap="round" stroke-width="2.4">'
+      + '<path d="M15 20h14" stroke="#f472b6"/><path d="M33 20h12" stroke="#94a3b8"/>'
+      + '<path d="M18 28h18" stroke="#a3e635"/><path d="M39 28h10" stroke="#38bdf8"/>'
+      + '<path d="M15 36h10" stroke="#38bdf8"/><path d="M29 36h17" stroke="#e2e8f0"/>'
+      + '<path d="M18 44h22" stroke="#fbbf24"/>'
+      + '</g>';
   } else if (name === 'about') {
     defs = grad('base', '#4f46e5', '#1d4ed8');
     shape =

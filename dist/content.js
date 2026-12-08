@@ -742,3 +742,104 @@ const PAGE_404 = {
   body: 'The rest of the site might.',
   button: 'Back to home'
 };
+
+const SAFARI_AGENCY_TABS = [
+  {
+    id: 'marketing',
+    title: 'VRYKS Marketing',
+    url: 'vryks.marketing',
+    kind: 'marketing'
+  },
+  {
+    id: 'studio',
+    title: 'VRYKS Studio — vryks.com',
+    url: 'vryks.com',
+    href: 'https://vryks.com',
+    eyebrow: 'The Whole Studio · Est. India. Operating globally.',
+    headline: 'Design. Technology. Marketing. Production. One studio.',
+    body: 'VRYKS is an independent creative and media studio based in Kolkata. When a brand needs strategy, identity, a custom site, a brand film, and performance media, it is built under one roof by people who sit in the same planning meeting.',
+    pillars: [
+      { title: 'Design', copy: 'Visual identity systems, packaging, typography, and flagship digital design built to be recognised from across the room.' },
+      { title: 'Technology', copy: 'Custom interactive websites, SaaS interfaces, conversion landing pages, and clean analytics and tracking infrastructure.' },
+      { title: 'Marketing', copy: 'Positioning, go-to-market planning, paid acquisition, organic social, SEO/AEO/GEO, PR, and B2B pipeline systems.' },
+      { title: 'Production', copy: 'Brand films, commercial shoots, founder video, and high-retention short-form and YouTube production.' }
+    ],
+    links: [
+      { label: 'Explore VRYKS Marketing', tab: 'marketing' },
+      { label: 'Visit vryks.com', external: 'https://vryks.com' }
+    ]
+  },
+  {
+    id: 'copy',
+    title: 'VRYKS Copy — scripting.vryks.com',
+    url: 'scripting.vryks.com',
+    href: 'https://scripting.vryks.com',
+    eyebrow: 'Sister Practice · Brand Voice & Scripting',
+    headline: 'Need the words? VRYKS Copy writes them.',
+    body: 'VRYKS Copy is the dedicated writing, narrative, and scripting practice inside VRYKS—crafting brand messaging, film scripts, founder voice, landing page copy, and editorial systems that convert without sounding templated.',
+    pillars: [
+      { title: 'Messaging & Brand Voice', copy: 'Positioning documents, verbal identity, taglines, and page-by-page website copy built around buyer objections.' },
+      { title: 'Film & Video Scripts', copy: 'Commercial brand film scripts, short-form reel hooks, YouTube narrative arcs, and founder talking-head scripts.' },
+      { title: 'Campaign & Ad Copy', copy: 'Direct-response headlines, landing page message matching, email sequences, and B2B outreach copy.' }
+    ],
+    links: [
+      { label: 'Visit scripting.vryks.com', external: 'https://scripting.vryks.com' },
+      { label: 'Book a Working Session', route: 'site/start' }
+    ]
+  },
+  {
+    id: 'design',
+    title: 'Design & Art Direction — VRYKS',
+    url: 'vryks.com/design',
+    href: 'https://vryks.com',
+    eyebrow: 'Vision & Form · Design Practice',
+    headline: 'Distinct beats pretty.',
+    body: 'Pretty is easy to buy and easy to forget. Our Design & Art Direction pillar decides what the work looks like before anyone opens a file—shaping identity systems, packaging, editorial layouts, and campaign key visuals.',
+    pillars: [
+      { title: 'Brand Identity Systems', copy: 'Marks, typography systems, colour direction, and practical design rules built to travel across film, print, and screen.' },
+      { title: 'Art Direction & Packaging', copy: 'Tactile product packaging, campaign visual worlds, and frame-by-frame direction for shoots and reels.' },
+      { title: 'Editorial Web Craft', copy: 'Flagship websites and campaign pages where typography, hierarchy, and speed serve the commercial goal.' }
+    ],
+    links: [
+      { label: 'See Design Case Studies', route: 'site/work' },
+      { label: 'Visit vryks.com', external: 'https://vryks.com' }
+    ]
+  },
+  {
+    id: 'tech',
+    title: 'Website & Technology — VRYKS',
+    url: 'vryks.com/technology',
+    href: 'https://vryks.com',
+    eyebrow: 'Stack & Framework · Engineering Practice',
+    headline: 'Websites, product UI, and tracking you can trust.',
+    body: 'Our Technology pillar builds fast custom websites, SaaS products, conversion landing pages, CRM automations, and server-side analytics so every marketing rupee is tied to verifiable data.',
+    pillars: [
+      { title: 'Flagship Sites & Landing Pages', copy: 'High-speed web engineering tailored to ad promises, search intent, and zero-friction enquiry capture.' },
+      { title: 'SaaS & Product Interfaces', copy: 'Clean operational UX and full-stack builds for software products and consumer booking platforms.' },
+      { title: 'Attribution & Analytics', copy: 'Clean event hygiene, GA4, CAPI deduplication, schema markup, and CRM pipeline wiring.' }
+    ],
+    links: [
+      { label: 'View Tech Cases', route: 'site/work' },
+      { label: 'Visit vryks.com', external: 'https://vryks.com' }
+    ]
+  },
+  {
+    id: 'production',
+    title: 'Film & Production — VRYKS',
+    url: 'vryks.com/production',
+    href: 'https://vryks.com',
+    eyebrow: 'Production Practice · Cinema & Short-Form',
+    headline: 'The marketing team that can also shoot the film.',
+    body: 'When your marketing plan needs a flagship brand film, a product shoot, or a repeatable short-form video engine, it gets produced inside the same studio by the team that built the strategy.',
+    pillars: [
+      { title: 'Brand Films & Commercials', copy: 'Concept, scripting, cinematography, and post-production designed to be remembered and shared.' },
+      { title: 'Product & Hospitality Shoots', copy: 'Editorial photography and motion built for landing pages, packaging, and paid social testing.' },
+      { title: 'Reels & YouTube Systems', copy: 'Named, numbered video series—filmed, edited, and fact-checked on a weekly publishing cadence.' }
+    ],
+    links: [
+      { label: 'Read Case 00 (Reels & Film)', route: 'site/case-00' },
+      { label: 'Visit vryks.com', external: 'https://vryks.com' }
+    ]
+  }
+];
+

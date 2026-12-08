@@ -1,4 +1,4 @@
-/* VRYKS Marketing — macOS Interactive Studio OS (Zero Emojis) */
+/* VRYKS Marketing — macOS Interactive Studio OS (Distinct Native App UIs, Zero Emojis) */
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = s => document.querySelector(s);
@@ -24,35 +24,58 @@ const storage = {
 
 /* Apps Registry */
 const apps = {
-  site:     { label: 'VRYKS.marketing', icon: 'globe',       art: 'site',        size: [980, 620] },
-  finder:   { label: 'Finder',          icon: 'desktop',     art: 'finder',      size: [840, 520] },
-  work:     { label: 'Work & Cases',    icon: 'chart',       art: 'cases',       size: [840, 560] },
-  services: { label: 'Services',        icon: 'grid',        art: 'services',    size: [820, 560] },
-  notes:    { label: 'Studio Notes',    icon: 'notes',       art: 'notes',       size: [790, 530] },
-  cpl:      { label: 'CPL Check',       icon: 'calculator',  art: 'estimator',   size: [760, 520] },
-  about:    { label: 'About & FAQ',     icon: 'user',        art: 'about',       size: [780, 540] },
+  site:     { label: 'Safari',          icon: 'globe',       art: 'site',        size: [1000, 640] },
+  finder:   { label: 'Finder',          icon: 'desktop',     art: 'finder',      size: [900, 540] },
+  work:     { label: 'Work & Cases',    icon: 'folder-line', art: 'cases',       size: [900, 560] },
+  services: { label: 'Services',        icon: 'grid',        art: 'services',    size: [820, 540] },
+  notes:    { label: 'Notes',           icon: 'notes',       art: 'notes',       size: [790, 520] },
+  editor:   { label: 'TextEdit',        icon: 'notes',       art: 'editor',      size: [760, 520] },
+  preview:  { label: 'Preview',         icon: 'notes',       art: 'pdf',         size: [760, 560] },
+  cpl:      { label: 'Calculator',      icon: 'calculator',  art: 'estimator',   size: [336, 540] },
+  about:    { label: 'Contacts',        icon: 'user',        art: 'about',       size: [760, 520] },
   terminal: { label: 'Terminal',        icon: 'terminal',    art: 'terminal',    size: [700, 450] },
-  lab:      { label: 'Glass Lab',       icon: 'lab',         art: 'lab',         size: [650, 465] },
-  start:    { label: 'Working Session', icon: 'mail',        art: 'contact-app', size: [700, 560], utility: true },
+  lab:      { label: 'Glass Lab',       icon: 'lab',         art: 'lab',         size: [640, 450] },
+  start:    { label: 'Mail',            icon: 'mail',        art: 'contact-app', size: [700, 560], utility: true },
   settings: { label: 'Settings',        icon: 'controls',    art: 'settings',    size: [720, 490], utility: true }
 };
 
 const desktopFolders = [
-  { id: 'd-site',     label: 'VRYKS Marketing',   art: 'site',             route: 'site/home' },
-  { id: 'd-work',     label: 'Work & Cases',      art: 'folder-projects',  route: 'work' },
-  { id: 'd-services', label: 'Nine Services',     art: 'folder-services',  route: 'services' },
-  { id: 'd-case00',   label: 'Case 00 Audit.pdf', art: 'pdf',              route: 'site/case-00' },
-  { id: 'd-notes',    label: 'Studio Notes',      art: 'folder-playbooks', route: 'notes' },
-  { id: 'd-how',      label: 'How We Work.txt',   art: 'document',         route: 'site/how-we-work' },
-  { id: 'd-about',    label: 'About VRYKS',       art: 'contact',          route: 'about' },
-  { id: 'd-cpl',      label: 'CPL Check.csv',     art: 'sheet',            route: 'cpl' },
-  { id: 'd-start',    label: 'Book Session',      art: 'contact-app',      route: 'start' }
+  { id: 'd-site',     label: 'VRYKS Marketing',       art: 'site',             route: 'site/home' },
+  { id: 'd-work',     label: 'Work & Cases',          art: 'folder-projects',  route: 'finder/folder:work' },
+  { id: 'd-services', label: 'Nine Services',         art: 'folder-services',  route: 'services' },
+  { id: 'd-case00',   label: 'Case 00 Audit.pdf',     art: 'pdf',              route: 'preview/case-00' },
+  { id: 'd-how',      label: 'How We Work.txt',       art: 'document',         route: 'editor/how-we-work' },
+  { id: 'd-faq',      label: 'Studio FAQ.txt',        art: 'document',         route: 'editor/faq' },
+  { id: 'd-notes',    label: 'Studio Notes',          art: 'notes',            route: 'notes' },
+  { id: 'd-cpl',      label: 'Calculator',            art: 'estimator',        route: 'cpl' },
+  { id: 'd-about',    label: 'About VRYKS',           art: 'contact',          route: 'about' },
+  { id: 'd-studio',   label: 'vryks.com',             art: 'webloc',           route: 'site/tab:studio' },
+  { id: 'd-copy',     label: 'VRYKS Copy',            art: 'webloc',           route: 'site/tab:copy' },
+  { id: 'd-start',    label: 'Working Session',       art: 'contact-app',      route: 'start' }
 ];
 
 /* Shared Interactive State */
 const workFilter = { discipline: 'all', brandType: 'all' };
 const notesState = { series: 'all' };
 const cplState = { spend: '', enquiries: '', calculated: false, costPerLead: 0, zero: false };
+const calcState = {
+  mode: 'basic', // 'basic' | 'cpl' | 'models'
+  menuOpen: false,
+  display: '0',
+  prev: null,
+  op: null,
+  fresh: true,
+  expr: ''
+};
+const safariState = {
+  activeTab: 'marketing', // 'marketing' | 'studio' | 'copy' | 'design' | 'tech' | 'production'
+  marketingSub: 'home',
+  sidebarOpen: false
+};
+const editorState = {
+  activeLine: 1,
+  showInfo: false
+};
 const startDraft = {
   mode: 'session',
   name: '',
@@ -85,11 +108,11 @@ const sysState = {
   wifiOn: true,
   wifiNetwork: 'VRYKS Marketing',
   knownLinks: [
-    { label: 'vryks.com', sub: 'The whole studio', route: 'site/about', href: 'https://vryks.com' },
-    { label: 'scripting.vryks.com', sub: 'VRYKS Copy', href: 'https://scripting.vryks.com' },
+    { label: 'vryks.com', sub: 'The whole studio', route: 'site/tab:studio' },
+    { label: 'scripting.vryks.com', sub: 'VRYKS Copy', route: 'site/tab:copy' },
     { label: '@vryks.studio', sub: 'Case 00 Audit', route: 'site/case-00' },
     { label: 'Studio Notes', sub: 'Brand teardowns', route: 'site/notes' },
-    { label: 'Book a Working Session', sub: 'Open', route: 'site/start' }
+    { label: 'Book a Working Session', sub: 'Open', route: 'start' }
   ],
   volume: 0.55,
   muted: false,
@@ -97,7 +120,6 @@ const sysState = {
   batteryPct: 97,
   powerSource: 'Battery',
   lowPower: false,
-  focusMode: false,
   wallpaperId: storage.get('vryks-wallpaper') || 'obsidian',
   wallpaperDim: 0,
   calOffset: 0
@@ -217,15 +239,13 @@ let activeTray = null;
 let menuTrigger = null;
 let searchTrigger = null;
 let loginTrigger = null;
-let loginMode = 'studio';
 let clockTimer = 0;
 
 function normalizeRoute(route) {
   if (!route) return '';
   if (route === 'estimator') return 'cpl';
   if (route === 'contact') return 'start';
-  if (route === 'cases') return 'work';
-  if (route === 'projects') return 'work';
+  if (route === 'cases' || route === 'projects') return 'work';
   if (route.startsWith('projects/')) return 'work/' + route.slice(9);
   if (route === 'portal') return 'about';
   return route;
@@ -268,16 +288,18 @@ function updateDocumentMeta(win) {
   let meta = PAGE_META.home;
   if (win && win.app === 'site') {
     const sub = win.route.split('/')[1] || 'home';
-    if (sub.startsWith('case:')) {
-      const c = CASES_LIST.find(x => x.id === sub.slice(5));
-      meta = c
-        ? { title: c.title + ' | VRYKS Marketing', desc: c.brandType + ' · ' + c.market + ': ' + c.oneLineResult }
-        : PAGE_META[404];
+    if (sub.startsWith('tab:')) {
+      const t = SAFARI_AGENCY_TABS.find(x => x.id === sub.slice(4));
+      meta = t ? { title: t.title, desc: t.body || PAGE_META.home.desc } : PAGE_META.home;
+    } else if (sub.startsWith('case:') || CASES_LIST.some(x => x.id === sub)) {
+      const cid = sub.startsWith('case:') ? sub.slice(5) : sub;
+      const c = CASES_LIST.find(x => x.id === cid);
+      meta = c ? { title: c.title + ' | VRYKS Marketing', desc: c.oneLineResult } : PAGE_META[404];
     } else {
       meta = PAGE_META[sub] || PAGE_META[404];
     }
   } else if (win) {
-    const map = { work: 'work', services: 'services', notes: 'notes', about: 'about', start: 'start', cpl: 'home' };
+    const map = { work: 'work', services: 'services', notes: 'notes', about: 'about', start: 'start', cpl: 'home', preview: 'case-00' };
     meta = PAGE_META[map[win.app]] || PAGE_META.home;
   }
   document.title = meta.title;
@@ -299,15 +321,13 @@ function focusWindow(app) {
   w.z = topZ;
   w.el.style.zIndex = String(w.z);
   activeApp = app;
-  for (const other of windows.values()) {
-    other.el.classList.toggle('active', other.app === app);
-  }
+  for (const other of windows.values()) other.el.classList.toggle('active', other.app === app);
   syncDockAndHash();
 }
 
 function createWindowEl(app) {
   const cfg = apps[app] || apps.finder;
-  const hasRail = app === 'finder' || app === 'notes' || app === 'settings';
+  const hasRail = app === 'finder' || app === 'notes' || app === 'settings' || app === 'services' || app === 'about';
   const el = document.createElement('section');
   el.className = 'app-window win-' + app + (hasRail ? ' has-rail' : '');
   el.dataset.windowApp = app;
@@ -318,16 +338,28 @@ function createWindowEl(app) {
   const maxH = Math.max(300, innerHeight - 134);
   const w = Math.min(cfg.size[0], maxW);
   const h = Math.min(cfg.size[1], maxH);
-  const offsets = app === 'site'
-    ? [[0, -10]]
-    : [[-110, -28], [90, 20], [-25, 52], [135, -20], [-145, 30]];
+  const offsets = app === 'site' ? [[0, -10]] : [[-90, -24], [85, 18], [-20, 44], [120, -18], [-125, 28]];
   const [ox, oy] = offsets[count % offsets.length];
   const left = Math.max(16, Math.min(Math.round((innerWidth - w) / 2 + ox), innerWidth - w - 16));
   const top = Math.max(44, Math.min(Math.round((innerHeight - h - 44) / 2 + oy), innerHeight - h - 86));
 
   const trafficHtml = '<div class="traffic"><button type="button" data-win-act="close" aria-label="Close ' + cfg.label + '">×</button><button type="button" data-win-act="minimize" aria-label="Minimize ' + cfg.label + '">−</button><button type="button" data-win-act="zoom" aria-label="Zoom ' + cfg.label + '">+</button></div>';
 
-  if (hasRail) {
+  if (app === 'site') {
+    el.innerHTML =
+      '<div class="pane">'
+        + '<header class="titlebar safari-toolbar">'
+          + trafficHtml
+          + '<button type="button" class="window-tool-btn" data-safari-act="sidebar" aria-label="Toggle bookmarks sidebar" title="Bookmarks"><i>' + symbol('sidebar') + '</i></button>'
+          + '<div class="history-controls"><button type="button" data-win-act="back" aria-label="Back"><i>' + symbol('back') + '</i></button><button type="button" data-win-act="forward" aria-label="Forward"><i>' + symbol('next') + '</i></button></div>'
+          + '<div class="safari-address-wrap"><span class="safari-address" id="safari-address"></span><button type="button" class="safari-reload" data-safari-act="reload" aria-label="Reload page"><i>' + symbol('refresh') + '</i></button></div>'
+          + '<div class="titlebar-tools"></div>'
+        + '</header>'
+        + '<div class="safari-tabbar" id="safari-tabbar" role="tablist" aria-label="Open agency tabs"></div>'
+        + '<article class="win-body" tabindex="-1"></article>'
+      + '</div>'
+      + '<div class="win-resize" aria-hidden="true"></div>';
+  } else if (hasRail) {
     el.innerHTML =
       '<div class="window-rail">' + trafficHtml + '<nav class="sidebar" aria-label="' + cfg.label + ' sidebar"></nav></div>'
       + '<div class="pane">'
@@ -360,20 +392,23 @@ function valid(rawRoute) {
   const parts = route.split('/');
   const [app, key, detailKey, ...rest] = parts;
   if (rest.length) return false;
-  if (app === 'site') return true; // Invalid subroutes inside site render the 404 page
+  if (app === 'site') return true;
   if (!key) return Object.hasOwn(apps, app) || app === 'help';
   if (app === 'finder') {
-    if (['folder:desktop', 'folder:services', 'folder:work', 'folder:notes', 'folder:docs'].includes(key)) return !detailKey;
+    if (['folder:desktop', 'folder:services', 'folder:work', 'folder:docs'].includes(key)) return !detailKey;
+    if (key === 'case') return !!detailKey && (detailKey === 'case-00' || CASES_LIST.some(c => c.id === detailKey));
     if (key === 'detail:services') return !!detailKey && SERVICES_DATA.some(s => s.id === detailKey);
-    if (key === 'detail:work') return !!detailKey && (detailKey === 'case-00' || CASES_LIST.some(c => c.id === detailKey));
     return false;
   }
   if (detailKey) return false;
   if (app === 'work') return key === 'case-00' || CASES_LIST.some(c => c.id === key);
   if (app === 'services') return SERVICES_DATA.some(s => s.id === key);
   if (app === 'notes') return key === 'case-00' || key === 'how-we-work' || STUDIO_NOTES_DATA.items.some(n => n.id === key);
+  if (app === 'editor') return key === 'how-we-work' || key === 'faq' || key === 'case-00' || key.startsWith('case:');
+  if (app === 'preview') return key === 'case-00' || CASES_LIST.some(c => c.id === key);
   if (app === 'start') return key === 'audit' || key === 'session';
-  if (app === 'about') return key === 'faq' || key === 'how-we-work';
+  if (app === 'about') return key === 'faq' || key === 'how-we-work' || key === 'directors' || key === 'beliefs';
+  if (app === 'cpl') return key === 'basic' || key === 'cpl' || key === 'models';
   return false;
 }
 
@@ -382,16 +417,31 @@ function openApp(rawRoute, { recordVisit = true, focusInput = true } = {}) {
   if (route === 'login') { openLogin(); return; }
   if (!valid(route)) return;
 
-  const [app] = route.split('/');
+  const [app, sub] = route.split('/');
   toggleNav(false); closeMenu(); closeTray(); closeSearch(false);
 
+  if (app === 'site') {
+    if (sub && sub.startsWith('tab:')) {
+      const tid = sub.slice(4);
+      if (SAFARI_AGENCY_TABS.some(t => t.id === tid)) safariState.activeTab = tid;
+    } else if (sub) {
+      safariState.activeTab = 'marketing';
+      safariState.marketingSub = sub;
+    } else {
+      safariState.activeTab = 'marketing';
+      safariState.marketingSub = 'home';
+    }
+  }
+  if (app === 'cpl' && sub) calcState.mode = sub;
+
+  const effectiveRoute = app === 'site' && !sub ? 'site/home' : route;
   let win = windows.get(app);
   const isNew = !win;
   if (!win) {
     const created = createWindowEl(app);
     win = {
       app,
-      route: app === 'site' && !route.includes('/') ? 'site/home' : route,
+      route: effectiveRoute,
       el: created.el,
       x: created.x,
       y: created.y,
@@ -401,20 +451,22 @@ function openApp(rawRoute, { recordVisit = true, focusInput = true } = {}) {
       max: false,
       minimized: false,
       z: ++topZ,
-      trail: [app === 'site' && !route.includes('/') ? 'site/home' : route],
+      trail: [effectiveRoute],
       cursor: 0,
       viewMode: 'grid',
+      selectedWorkCase: 'realtrip',
+      serviceId: SERVICES_DATA[0].id,
+      aboutId: 'studio',
       noteId: STUDIO_NOTES_DATA.items[0].id,
       settingsTab: 'appearance'
     };
     windows.set(app, win);
     attachWindowHandlers(win);
   } else {
-    const targetRoute = app === 'site' && !route.includes('/') ? 'site/home' : route;
-    win.route = targetRoute;
-    if (recordVisit && win.trail[win.cursor] !== targetRoute) {
+    win.route = effectiveRoute;
+    if (recordVisit && win.trail[win.cursor] !== effectiveRoute) {
       win.trail.splice(win.cursor + 1);
-      win.trail.push(targetRoute);
+      win.trail.push(effectiveRoute);
       win.cursor = win.trail.length - 1;
     }
   }
@@ -482,6 +534,11 @@ function stepWindow(app, dir) {
   if (next < 0 || next >= win.trail.length) return;
   win.cursor = next;
   win.route = win.trail[next];
+  if (app === 'site') {
+    const sub = win.route.split('/')[1] || 'home';
+    if (sub.startsWith('tab:')) safariState.activeTab = sub.slice(4);
+    else { safariState.activeTab = 'marketing'; safariState.marketingSub = sub; }
+  }
   renderWindow(win, false);
   syncDockAndHash();
 }
@@ -497,7 +554,7 @@ function attachWindowHandlers(win) {
   const titlebar = el.querySelector('.titlebar');
   let drag = null;
   titlebar.addEventListener('pointerdown', e => {
-    if (e.target.closest('button, input, select') || win.max || innerWidth <= 650 || e.button !== 0) return;
+    if (e.target.closest('button, input, select, .safari-address-wrap') || win.max || innerWidth <= 650 || e.button !== 0) return;
     drag = { sx: e.clientX - win.x, sy: e.clientY - win.y };
     document.body.classList.add('is-dragging');
     titlebar.setPointerCapture(e.pointerId);
@@ -526,7 +583,7 @@ function attachWindowHandlers(win) {
   });
   resizer.addEventListener('pointermove', e => {
     if (!resize) return;
-    win.w = Math.max(420, Math.min(innerWidth - win.x - 12, resize.sw + (e.clientX - resize.sx)));
+    win.w = Math.max(320, Math.min(innerWidth - win.x - 12, resize.sw + (e.clientX - resize.sx)));
     win.h = Math.max(320, Math.min(innerHeight - win.y - 84, resize.sh + (e.clientY - resize.sy)));
     el.style.width = win.w + 'px';
     el.style.height = win.h + 'px';
@@ -534,8 +591,7 @@ function attachWindowHandlers(win) {
   resizer.addEventListener('lostpointercapture', () => { resize = null; });
 }
 
-/* Shared Content Renderers */
-const headings = (title, desc) => '<h2>' + esc(title) + '</h2>' + (desc ? '<p>' + esc(desc) + '</p>' : '');
+/* Shared Content Renderers (Clean Editorial Web UI — No Img 4 AI Cards / Stretched Buttons) */
 const ctaBtn = (route, label, cls = 'action-button') => '<button type="button" data-app="' + esc(route) + '" class="' + cls + '">' + esc(label) + '</button>';
 
 function renderCplWidget(inSite) {
@@ -570,19 +626,19 @@ function renderCase00Html(inSite) {
     + '<div class="site-kicker">' + esc(c.details) + '</div>'
     + '<h2>' + esc(c.title) + '</h2>'
     + '<p class="lead-copy">' + esc(c.subheadline) + '</p>'
-    + '<div class="case-block"><h3>' + esc(c.startingPoint.headline) + '</h3><p>' + esc(c.startingPoint.body) + '</p></div>'
-    + '<div class="case-block"><h3>' + esc(c.whatWasBroken.headline) + '</h3><p>' + esc(c.whatWasBroken.body) + '</p></div>'
-    + '<div class="case-block"><h3>' + esc(c.whatDataSaid.headline) + '</h3><p>' + esc(c.whatDataSaid.body) + '</p></div>'
-    + '<div class="case-block"><h3>What We Decided</h3><ul class="detail-list">' + c.decisions.map(d => '<li>' + esc(d) + '</li>').join('') + '</ul></div>'
-    + '<div class="case-block"><h3>What We Built</h3><p>' + esc(c.whatWeBuilt) + '</p></div>'
-    + '<div class="case-block"><h3>What Happened</h3>'
+    + '<div class="editorial-block"><h3>' + esc(c.startingPoint.headline) + '</h3><p>' + esc(c.startingPoint.body) + '</p></div>'
+    + '<div class="editorial-block"><h3>' + esc(c.whatWasBroken.headline) + '</h3><p>' + esc(c.whatWasBroken.body) + '</p></div>'
+    + '<div class="editorial-block"><h3>' + esc(c.whatDataSaid.headline) + '</h3><p>' + esc(c.whatDataSaid.body) + '</p></div>'
+    + '<div class="editorial-block"><h3>What We Decided</h3><ul class="detail-list">' + c.decisions.map(d => '<li>' + esc(d) + '</li>').join('') + '</ul></div>'
+    + '<div class="editorial-block"><h3>What We Built</h3><p>' + esc(c.whatWeBuilt) + '</p></div>'
+    + '<div class="editorial-block"><h3>What Happened</h3>'
       + '<div class="table-wrap"><table class="vryks-table"><thead><tr><th>Metric</th><th>Before (1 Dec 2026)</th><th>After</th><th>Period</th></tr></thead><tbody>'
         + c.metrics.map(m => '<tr><td><strong>' + esc(m.metric) + '</strong></td><td>' + esc(m.before) + '</td><td class="accent-cell">' + esc(m.after) + '</td><td>' + esc(m.period) + '</td></tr>').join('')
       + '</tbody></table></div>'
       + '<p class="micro-note">' + esc(c.metricsNote) + '</p>'
     + '</div>'
-    + '<div class="info-card"><h3>What we would tell a founder in the same spot.</h3><p style="margin:0">' + esc(c.lesson) + '</p></div>'
-    + '<div class="cta-banner"><h3>' + esc(c.ctaHeadline) + '</h3><p>' + esc(c.ctaBody) + '</p><div class="btn-row">'
+    + '<div class="editorial-callout"><h3>What we would tell a founder in the same spot.</h3><p style="margin:0">' + esc(c.lesson) + '</p></div>'
+    + '<div class="cta-strip"><div><h3>' + esc(c.ctaHeadline) + '</h3><p>' + esc(c.ctaBody) + '</p></div><div class="btn-row">'
       + '<button type="button" class="action-button" ' + navAttr('audit') + '>Get the free Brand Audit</button>'
       + '<button type="button" class="ghost-button" ' + navAttr('start') + '>Book a Working Session</button>'
     + '</div></div>'
@@ -605,22 +661,22 @@ function renderCaseStudyTemplate(c, inSite) {
     + '</div>'
     + '<p class="lead-copy">' + esc(c.oneLineResult) + '</p>'
     + (c.image ? '<img class="project-img project-' + esc(c.id) + '" src="assets/' + esc(c.image) + '" alt="' + esc(c.title) + ' preview">' : '')
-    + '<div class="case-block"><h3>The Brand</h3><p>' + esc(c.theBrand) + '</p></div>'
-    + '<div class="case-block"><h3>What Was Broken</h3><p>' + esc(c.whatWasBroken) + '</p></div>'
-    + '<div class="case-block"><h3>What We Decided</h3><p>' + esc(c.whatWeDecided) + '</p></div>'
-    + '<div class="case-block"><h3>What We Built</h3>'
+    + '<div class="editorial-block"><h3>The Brand</h3><p>' + esc(c.theBrand) + '</p></div>'
+    + '<div class="editorial-block"><h3>What Was Broken</h3><p>' + esc(c.whatWasBroken) + '</p></div>'
+    + '<div class="editorial-block"><h3>What We Decided</h3><p>' + esc(c.whatWeDecided) + '</p></div>'
+    + '<div class="editorial-block"><h3>What We Built</h3>'
       + '<div class="table-wrap"><table class="vryks-table"><thead><tr><th>Area</th><th>What we made</th></tr></thead><tbody>'
         + c.whatWeBuilt.map(row => '<tr><td><strong>' + esc(row.area) + '</strong></td><td>' + esc(row.made) + '</td></tr>').join('')
       + '</tbody></table></div>'
     + '</div>'
-    + '<div class="case-block"><h3>What Happened</h3>'
+    + '<div class="editorial-block"><h3>What Happened</h3>'
       + '<div class="table-wrap"><table class="vryks-table"><thead><tr><th>Metric</th><th>Before</th><th>After</th><th>Period</th></tr></thead><tbody>'
         + c.whatHappened.map(row => '<tr><td><strong>' + esc(row.metric) + '</strong></td><td>' + esc(row.before) + '</td><td class="accent-cell">' + esc(row.after) + '</td><td>' + esc(row.period) + '</td></tr>').join('')
       + '</tbody></table></div>'
     + '</div>'
     + '<blockquote class="quote-card"><p>' + esc(c.testimonial) + '</p></blockquote>'
-    + '<div class="info-card"><h3>What we would tell a founder in the same spot.</h3><p style="margin:0">' + esc(c.lesson) + '</p></div>'
-    + '<div class="cta-banner"><h3>Want this for your brand?</h3><div class="btn-row">'
+    + '<div class="editorial-callout"><h3>What we would tell a founder in the same spot.</h3><p style="margin:0">' + esc(c.lesson) + '</p></div>'
+    + '<div class="cta-strip"><div><h3>Want this for your brand?</h3></div><div class="btn-row">'
       + '<button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button>'
       + '<button type="button" class="ghost-button" ' + nextAttr + '>Next case: ' + esc(nextCase.title) + '</button>'
       + (c.url ? '<a class="visit-project" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">Visit live site</a>' : '')
@@ -654,35 +710,33 @@ function renderWorkContent(inSite) {
       + '<select class="inline-select" data-work-filter="brandType" aria-label="Filter by brand type">'
         + WORK_BRAND_TYPES.map(b => '<option value="' + esc(b.id) + '"' + (workFilter.brandType === b.id ? ' selected' : '') + '>' + esc(b.label) + '</option>').join('')
       + '</select><span>.</span>'
+      + '<button type="button" class="ghost-button" style="margin-left:auto" data-app="finder/folder:work">Open in Finder</button>'
     + '</div>'
-    + '<div class="info-card case00-banner">'
-      + '<div class="mkt-card__kicker">Case 00 · We audited ourselves first.</div>'
+    + '<div class="editorial-callout case00-banner">'
+      + '<div class="site-kicker">Case 00 · We audited ourselves first.</div>'
       + '<p style="margin:6px 0 8px">' + esc(CASE_00.teaser) + '</p>'
       + '<div class="case00-foot"><span class="micro-note">' + esc(CASE_00.teaserMeta) + '</span><button type="button" class="action-button" ' + caseNav('case-00') + '>Read the case</button></div>'
     + '</div>'
     + (filtered.length
-      ? '<div class="card-grid-2" style="margin-top:14px">' + filtered.map(c =>
+      ? '<div class="card-grid-2" style="margin-top:6px">' + filtered.map(c =>
           '<button type="button" class="mkt-card" ' + caseNav(c.id) + '>'
             + '<div>'
               + (c.image
                 ? '<img class="project-img project-' + esc(c.id) + '" style="max-height:112px;margin-bottom:10px" src="assets/' + esc(c.image) + '" alt="' + esc(c.title) + '">'
                 : '<div class="case-thumb-placeholder"><span>' + esc(c.title) + '</span><small>' + esc(c.url ? c.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : c.market) + '</small></div>')
-              + '<div class="mkt-card__top"><span class="mkt-card__kicker">' + esc(c.brandType + ' · ' + c.market) + '</span><span class="kpi-pill">' + esc(c.keyNumber) + '</span></div>'
+              + '<div class="mkt-card__top"><span class="site-kicker">' + esc(c.brandType + ' · ' + c.market) + '</span><span class="kpi-pill">' + esc(c.keyNumber) + '</span></div>'
               + '<h4>' + esc(c.title) + '</h4>'
               + '<p>' + esc(c.oneLineResult) + '</p>'
             + '</div>'
             + '<div class="pill-row" style="margin:0">' + c.disciplines.map(d => '<span class="tag-pill">' + esc(d) + '</span>').join('') + '</div>'
           + '</button>'
         ).join('') + '</div>'
-      : '<div class="info-card" style="margin-top:14px"><h3>Nothing here yet for that mix. Tell us about yours.</h3><button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button></div>')
-    + '<p class="micro-note" style="margin-top:12px">Most of our client work is confidential. On the call, we will walk you through what we can.</p>'
-    + '<div class="info-card" style="margin-top:16px">'
-      + '<div class="mkt-card__kicker">Studio Notes</div>'
-      + '<h3>' + esc(STUDIO_NOTES_DATA.headline) + '</h3>'
-      + '<p>Famous brand moves, taken apart the way we would brief our own team. What they did, why it worked, and what you can steal for your brand.</p>'
-      + '<button type="button" class="ghost-button" ' + notesAttr + '>Read Studio Notes</button>'
-    + '</div>'
-    + '<div class="cta-banner"><h3>Your brand could be the next case.</h3><button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button></div>';
+      : '<div class="editorial-callout"><h3>Nothing here yet for that mix. Tell us about yours.</h3><button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button></div>')
+    + '<p class="micro-note">Most of our client work is confidential. On the call, we will walk you through what we can.</p>'
+    + '<div class="editorial-split">'
+      + '<div><div class="site-kicker">Studio Notes</div><h3>' + esc(STUDIO_NOTES_DATA.headline) + '</h3><p>Famous brand moves, taken apart the way we would brief our own team. What they did, why it worked, and what you can steal for your brand.</p><button type="button" class="ghost-button" ' + notesAttr + '>Read Studio Notes</button></div>'
+      + '<div class="cta-strip"><div><h3>Your brand could be the next case.</h3></div><div class="btn-row"><button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button></div></div>'
+    + '</div>';
 }
 
 function renderServicesContent(inSite) {
@@ -691,12 +745,10 @@ function renderServicesContent(inSite) {
       + '<h2>Nine services. One number we answer for.</h2>'
       + '<p class="lead-copy">Pick one, or run them together. Every service is planned against the same commercial target, so nothing ends up pulling in a different direction.</p>'
     + '</div>'
-    + '<div class="services-stack">'
+    + '<div class="services-list-editorial">'
       + SERVICES_DATA.map(s =>
-        '<article class="service-row-card" id="srv-' + esc(s.id) + '">'
-          + '<div class="mkt-card__kicker">' + esc(s.num + ' · ' + s.name) + '</div>'
-          + '<h3>' + esc(s.headline) + '</h3>'
-          + (s.body ? '<p>' + esc(s.body) + '</p>' : '')
+        '<article class="service-editorial-row" id="srv-' + esc(s.id) + '">'
+          + '<div class="service-editorial-head"><span class="site-kicker">' + esc(s.num + ' · ' + s.name) + '</span><h3>' + esc(s.headline) + '</h3>' + (s.body ? '<p>' + esc(s.body) + '</p>' : '') + '</div>'
           + '<div class="service-meta">'
             + '<div><strong>Includes:</strong> ' + esc(s.includes) + '</div>'
             + '<div><strong>Best for:</strong> ' + esc(s.bestFor) + '</div>'
@@ -706,7 +758,7 @@ function renderServicesContent(inSite) {
         + '</article>'
       ).join('')
     + '</div>'
-    + '<div class="cta-banner"><h3>Not sure where to start? Nobody is, on day one.</h3><p>That is what the Working Session is for. 45 minutes, and you will know which of these nine matter first.</p>'
+    + '<div class="cta-strip"><div><h3>Not sure where to start? Nobody is, on day one.</h3><p>That is what the Working Session is for. 45 minutes, and you will know which of these nine matter first.</p></div>'
       + '<button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button>'
     + '</div>';
 }
@@ -724,17 +776,15 @@ function renderStudioNotesContent(inSite) {
     + '</div>'
     + '<div class="card-grid-2">'
       + items.map(n =>
-        '<article class="mkt-card">'
-          + '<div>'
-            + '<div class="mkt-card__kicker">' + esc(n.brand + ' · ' + n.series) + '</div>'
-            + '<h4>' + esc(n.headline) + '</h4>'
-            + '<p>' + esc(n.body) + '</p>'
-          + '</div>'
+        '<article class="editorial-note-item">'
+          + '<div class="site-kicker">' + esc(n.brand + ' · ' + n.series) + '</div>'
+          + '<h4>' + esc(n.headline) + '</h4>'
+          + '<p>' + esc(n.body) + '</p>'
           + '<div class="steal-box"><strong>Steal this:</strong> ' + esc(n.stealThis) + '</div>'
         + '</article>'
       ).join('')
     + '</div>'
-    + '<div class="cta-banner"><h3>Want this read on your own brand?</h3>'
+    + '<div class="cta-strip"><div><h3>Want this read on your own brand?</h3></div>'
       + '<button type="button" class="action-button" ' + auditAttr + '>Get the free Brand Audit</button>'
     + '</div>';
 }
@@ -743,15 +793,15 @@ function renderHowWeWorkContent(inSite) {
   const h = HOW_WE_WORK_DATA;
   const startAttr = inSite ? 'data-site-nav="start"' : 'data-app="start"';
   return '<div class="section-block"><h2>' + esc(h.headline) + '</h2><p class="lead-copy">' + esc(h.subheadline) + '</p></div>'
-    + '<div class="steps-grid">'
-      + h.steps.map(st => '<div class="info-card"><div class="mkt-card__kicker">' + esc(st.num) + '</div><h4>' + esc(st.title) + '</h4><p style="margin:0">' + esc(st.copy) + '</p></div>').join('')
+    + '<div class="services-list-editorial">'
+      + h.steps.map(st => '<div class="service-editorial-row"><span class="site-kicker">' + esc(st.num) + '</span><div><h4>' + esc(st.title) + '</h4><p style="margin:0">' + esc(st.copy) + '</p></div></div>').join('')
     + '</div>'
     + '<div class="section-block"><h3>What We Need From You</h3><ul class="detail-list">' + h.whatWeNeed.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul></div>'
     + '<div class="section-block"><h3>' + esc(h.modelsHeadline) + '</h3>'
       + '<div class="card-grid-3">'
         + h.models.map(m =>
-          '<div class="info-card">'
-            + '<div class="mkt-card__kicker">' + esc(m.name) + '</div>'
+          '<div class="editorial-col">'
+            + '<div class="site-kicker">' + esc(m.name) + '</div>'
             + '<h4>' + esc(m.line) + '</h4>'
             + '<p>' + esc(m.body) + '</p>'
             + '<ul class="detail-list">' + m.bullets.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>'
@@ -760,8 +810,8 @@ function renderHowWeWorkContent(inSite) {
         ).join('')
       + '</div>'
     + '</div>'
-    + '<div class="info-card"><h3>' + esc(h.pricingHeadline) + '</h3><p style="margin:0">' + esc(h.pricingBody) + '</p></div>'
-    + '<div class="cta-banner"><h3>' + esc(h.ctaHeadline) + '</h3><p>' + esc(h.ctaBody) + '</p><button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button></div>';
+    + '<div class="editorial-callout"><h3>' + esc(h.pricingHeadline) + '</h3><p style="margin:0">' + esc(h.pricingBody) + '</p></div>'
+    + '<div class="cta-strip"><div><h3>' + esc(h.ctaHeadline) + '</h3><p>' + esc(h.ctaBody) + '</p></div><button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button></div>';
 }
 
 function renderAboutContent(inSite) {
@@ -769,13 +819,13 @@ function renderAboutContent(inSite) {
   const startAttr = inSite ? 'data-site-nav="start"' : 'data-app="start"';
   return '<div class="section-block"><h2>' + esc(a.headline) + '</h2><p class="lead-copy">' + esc(a.subheadline) + '</p></div>'
     + '<div class="section-block"><h3>What We Believe</h3><div class="card-grid-3">'
-      + a.beliefs.map(b => '<div class="info-card"><h4>' + esc(b.title) + '</h4><p style="margin:0">' + esc(b.copy) + '</p></div>').join('')
+      + a.beliefs.map(b => '<div class="editorial-col"><h4>' + esc(b.title) + '</h4><p style="margin:0">' + esc(b.copy) + '</p></div>').join('')
     + '</div></div>'
     + '<div class="section-block"><h3>' + esc(a.studioHeadline) + '</h3><div class="card-grid-3">'
-      + a.directors.map(d => '<div class="info-card"><div class="mkt-card__kicker">Director Pillar</div><h4>' + esc(d.name) + '</h4><p style="margin:0">' + esc(d.desc) + '</p></div>').join('')
+      + a.directors.map(d => '<div class="editorial-col"><div class="site-kicker">Director Pillar</div><h4>' + esc(d.name) + '</h4><p style="margin:0">' + esc(d.desc) + '</p></div>').join('')
     + '</div><div class="pill-row">' + a.pillars.map(p => '<span class="tag-pill">' + esc(p) + '</span>').join('') + '</div></div>'
-    + '<div class="info-card"><h3>' + esc(a.whereHeadline) + '</h3><p style="margin:0">' + esc(a.whereBody) + ' <span class="live-ist-pill">Kolkata · ' + esc(getKolkataTime()) + ' IST · Studio open</span></p></div>'
-    + '<div class="cta-banner"><h3>' + esc(a.ctaHeadline) + '</h3><button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button></div>';
+    + '<div class="editorial-callout"><h3>' + esc(a.whereHeadline) + '</h3><p style="margin:0">' + esc(a.whereBody) + ' Kolkata · ' + esc(getKolkataTime()) + ' IST.</p></div>'
+    + '<div class="cta-strip"><div><h3>' + esc(a.ctaHeadline) + '</h3></div><button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button></div>';
 }
 
 function renderFaqContent(inSite, onlyHome = false) {
@@ -792,8 +842,8 @@ function renderFaqContent(inSite, onlyHome = false) {
       }).join('')
     + '</div>'
     + (onlyHome
-      ? '<div style="margin-top:12px"><button type="button" class="ghost-button" ' + allAttr + '>All questions</button></div>'
-      : '<div class="cta-banner"><h3>Still have a question? Ask it on the call.</h3><button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button></div>');
+      ? '<div style="margin-top:10px"><button type="button" class="ghost-button" ' + allAttr + '>All questions</button></div>'
+      : '<div class="cta-strip"><div><h3>Still have a question? Ask it on the call.</h3></div><button type="button" class="action-button" ' + startAttr + '>Book a Working Session</button></div>');
 }
 
 function renderStartContent(inSite, initialMode) {
@@ -806,7 +856,7 @@ function renderStartContent(inSite, initialMode) {
   + '</div>';
 
   const confirmationHtml = startDraft.submitted
-    ? '<div class="info-card cpl-result">'
+    ? '<div class="cpl-result">'
         + '<h3>' + esc(isAudit ? s.auditAlternative.confirmation : s.confirmation) + '</h3>'
         + '<p style="margin:6px 0 12px">Brand: <strong>' + esc(startDraft.brand) + '</strong> · Email: <strong>' + esc(startDraft.email) + '</strong></p>'
         + '<button type="button" class="ghost-button" data-action="reset-start-form">Submit another brief</button>'
@@ -819,11 +869,11 @@ function renderStartContent(inSite, initialMode) {
       + modeToggle
     + '</div>'
     + (!isAudit
-      ? '<div class="card-grid-3">' + s.whatHappens.map(w => '<div class="info-card"><h4>' + esc(w.title) + '</h4><p style="margin:0">' + esc(w.copy) + '</p></div>').join('') + '</div>'
-        + '<div class="info-card" style="margin-top:12px"><h3>What To Bring</h3><ul class="detail-list" style="margin-bottom:6px">' + s.whatToBring.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul><p class="micro-note" style="margin:0">' + esc(s.whatToBringLine) + '</p></div>'
+      ? '<div class="card-grid-3">' + s.whatHappens.map(w => '<div class="editorial-col"><h4>' + esc(w.title) + '</h4><p style="margin:0">' + esc(w.copy) + '</p></div>').join('') + '</div>'
+        + '<div class="editorial-callout"><h3>What To Bring</h3><ul class="detail-list" style="margin-bottom:6px">' + s.whatToBring.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul><p class="micro-note" style="margin:0">' + esc(s.whatToBringLine) + '</p></div>'
       : '')
-    + '<div class="info-card" style="margin-top:14px">'
-      + '<h3 style="margin-top:0">' + esc(isAudit ? 'Where should we send your written Brand Audit?' : s.formHeadline) + '</h3>'
+    + '<div class="editorial-block">'
+      + '<h3>' + esc(isAudit ? 'Where should we send your written Brand Audit?' : s.formHeadline) + '</h3>'
       + (startDraft.error ? '<div class="form-err" role="alert">' + esc(startDraft.error) + '</div>' : '')
       + (confirmationHtml || '<form class="brief-form" data-start-form="1" novalidate>'
         + '<div class="form-grid-2">'
@@ -848,7 +898,7 @@ function renderStartContent(inSite, initialMode) {
       + '</form>')
     + '</div>'
     + (!isAudit
-      ? '<div class="info-card" style="margin-top:14px"><h3>' + esc(s.auditAlternative.headline) + '</h3><p>' + esc(s.auditAlternative.body) + '</p><button type="button" class="ghost-button" data-start-mode="audit">' + esc(s.auditAlternative.button) + '</button></div>'
+      ? '<div class="cta-strip"><div><h3>' + esc(s.auditAlternative.headline) + '</h3><p>' + esc(s.auditAlternative.body) + '</p></div><button type="button" class="ghost-button" data-start-mode="audit">' + esc(s.auditAlternative.button) + '</button></div>'
       : '');
 }
 
@@ -867,35 +917,35 @@ function renderHomeContent() {
     + '<div class="site-section">'
       + '<h2>' + esc(h.socialProof.headline) + '</h2>'
       + '<div class="logo-strip">' + h.socialProof.logos.map(l => '<span class="logo-chip">' + esc(l) + '</span>').join('') + '</div>'
-      + '<div class="card-grid-3">' + h.socialProof.testimonials.map(t => '<div class="info-card"><p style="margin:0 0 8px">"' + esc(t.quote) + '"</p><small class="micro-note">' + esc(t.author) + '</small></div>').join('') + '</div>'
+      + '<div class="card-grid-3">' + h.socialProof.testimonials.map(t => '<div class="editorial-col"><p style="margin:0 0 8px">"' + esc(t.quote) + '"</p><small class="micro-note">' + esc(t.author) + '</small></div>').join('') + '</div>'
       + '<div class="kpi-row">' + h.socialProof.resultsStrip.map(r => '<div class="kpi-box"><strong>' + esc(r.num) + '</strong><small>' + esc(r.label) + '</small></div>').join('') + '</div>'
-      + '<div class="info-card case00-banner">'
-        + '<div class="mkt-card__kicker">Case 00 · We audited ourselves first.</div>'
+      + '<div class="editorial-callout case00-banner">'
+        + '<div class="site-kicker">Case 00 · We audited ourselves first.</div>'
         + '<p style="margin:6px 0 8px">' + esc(CASE_00.teaser) + '</p>'
         + '<div class="case00-foot"><span class="micro-note">' + esc(CASE_00.teaserMeta) + '</span><div class="btn-row"><button type="button" class="action-button" data-site-nav="case-00">Read the case</button><button type="button" class="ghost-button" data-site-nav="work">See the case studies</button></div></div>'
       + '</div>'
     + '</div>'
-    + '<div class="site-section card-grid-2">'
-      + '<div class="info-card"><div class="mkt-card__kicker">The Problem</div><h3>' + esc(h.problem.headline) + '</h3><p style="margin:0">' + esc(h.problem.body) + '</p></div>'
-      + '<div class="info-card"><div class="mkt-card__kicker">The Cost</div><h3>' + esc(h.agitation.headline) + '</h3><p style="margin:0">' + esc(h.agitation.body) + '</p></div>'
+    + '<div class="site-section editorial-split">'
+      + '<div><div class="site-kicker">The Problem</div><h3>' + esc(h.problem.headline) + '</h3><p>' + esc(h.problem.body) + '</p></div>'
+      + '<div><div class="site-kicker">The Cost</div><h3>' + esc(h.agitation.headline) + '</h3><p>' + esc(h.agitation.body) + '</p></div>'
     + '</div>'
     + '<div class="site-section">'
       + '<h2>' + esc(h.solution.headline) + '</h2>'
       + '<p>' + esc(h.solution.body) + ' <strong>' + esc(h.solution.kicker) + '</strong></p>'
       + '<h3>' + esc(h.solution.methodTitle) + '</h3>'
       + '<div class="card-grid-4">'
-        + h.solution.steps.map(st => '<div class="info-card"><div class="mkt-card__kicker">' + esc(st.num + ' · ' + st.name) + '</div><p style="margin:6px 0 0">' + esc(st.copy) + '</p></div>').join('')
+        + h.solution.steps.map(st => '<div class="editorial-col"><div class="site-kicker">' + esc(st.num + ' · ' + st.name) + '</div><p style="margin:6px 0 0">' + esc(st.copy) + '</p></div>').join('')
       + '</div>'
       + '<p class="closing-line">' + esc(h.solution.closingLine) + '</p>'
     + '</div>'
     + '<div class="site-section">'
       + '<h2>' + esc(h.benefits.headline) + '</h2>'
-      + '<div class="card-grid-2">' + h.benefits.items.map(b => '<div class="info-card"><h4>' + esc(b.title) + '</h4><p style="margin:0">' + esc(b.copy) + '</p></div>').join('') + '</div>'
+      + '<div class="card-grid-2">' + h.benefits.items.map(b => '<div class="editorial-col"><h4>' + esc(b.title) + '</h4><p style="margin:0">' + esc(b.copy) + '</p></div>').join('') + '</div>'
     + '</div>'
     + '<div class="site-section">'
       + '<h3>Nine services. One plan.</h3>'
-      + '<div class="card-grid-3">' + SERVICES_DATA.map(s => '<button type="button" class="mkt-card" data-site-nav="services"><div><div class="mkt-card__kicker">' + esc(s.num) + '</div><h4>' + esc(s.name) + '</h4><p>' + esc(s.shortDesc) + '</p></div></button>').join('') + '</div>'
-      + '<div style="margin-top:12px"><button type="button" class="ghost-button" data-site-nav="services">See every service</button></div>'
+      + '<div class="card-grid-3">' + SERVICES_DATA.map(s => '<button type="button" class="editorial-link-tile" data-site-nav="services"><div class="site-kicker">' + esc(s.num) + '</div><h4>' + esc(s.name) + '</h4><p>' + esc(s.shortDesc) + '</p></button>').join('') + '</div>'
+      + '<div><button type="button" class="ghost-button" data-site-nav="services">See every service</button></div>'
     + '</div>'
     + '<div class="site-section">'
       + '<h3>' + esc(h.rates.subheadline) + '</h3>'
@@ -911,16 +961,13 @@ function renderHomeContent() {
       + '<div class="table-wrap"><table class="vryks-table"><thead><tr><th></th><th>The usual agency setup</th><th>A stack of freelancers</th><th class="accent-col">VRYKS</th></tr></thead><tbody>'
         + h.whyUs.table.map(r => '<tr><td><strong>' + esc(r.row) + '</strong></td><td>' + esc(r.agency) + '</td><td>' + esc(r.freelance) + '</td><td class="accent-col">' + esc(r.vryks) + '</td></tr>').join('')
       + '</tbody></table></div>'
-      + '<div class="card-grid-3" style="margin-top:12px">' + h.whyUs.pillars.map(p => '<div class="info-card"><h4>' + esc(p.title) + '</h4><p style="margin:0">' + esc(p.copy) + '</p></div>').join('') + '</div>'
-      + '<div class="info-card" style="margin-top:12px"><h3>' + esc(h.whyUs.sayNoTitle) + '</h3><ul class="detail-list">' + h.whyUs.sayNo.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul><p class="closing-line" style="margin:0">' + esc(h.whyUs.sayNoClosing) + '</p></div>'
+      + '<div class="card-grid-3" style="margin-top:6px">' + h.whyUs.pillars.map(p => '<div class="editorial-col"><h4>' + esc(p.title) + '</h4><p style="margin:0">' + esc(p.copy) + '</p></div>').join('') + '</div>'
+      + '<div class="editorial-callout"><h3>' + esc(h.whyUs.sayNoTitle) + '</h3><ul class="detail-list">' + h.whyUs.sayNo.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul><p class="closing-line" style="margin:0">' + esc(h.whyUs.sayNoClosing) + '</p></div>'
     + '</div>'
     + '<div class="site-section"><h2>Before you book.</h2>' + renderFaqContent(true, true) + '</div>'
-    + '<div class="cta-banner">'
-      + '<h2>' + esc(h.cta.headline) + '</h2>'
-      + '<p>' + esc(h.cta.body) + '</p>'
-      + '<div class="btn-row"><button type="button" class="action-button" data-site-nav="start">' + esc(h.cta.btn1) + '</button></div>'
-      + '<p class="micro-note" style="margin-top:12px">' + esc(h.cta.secondaryLine) + '</p>'
-      + '<button type="button" class="ghost-button" data-site-nav="audit">' + esc(h.cta.btn2) + '</button>'
+    + '<div class="cta-strip">'
+      + '<div><h2>' + esc(h.cta.headline) + '</h2><p>' + esc(h.cta.body) + '</p><p class="micro-note" style="margin-top:8px">' + esc(h.cta.secondaryLine) + '</p></div>'
+      + '<div class="btn-row"><button type="button" class="action-button" data-site-nav="start">' + esc(h.cta.btn1) + '</button><button type="button" class="ghost-button" data-site-nav="audit">' + esc(h.cta.btn2) + '</button></div>'
     + '</div>';
 }
 
@@ -930,21 +977,85 @@ function renderSiteFooter() {
   return '<footer class="site-footer">'
     + '<div class="site-footer__top">'
       + '<div><strong>' + esc(f.line) + '</strong><p>' + esc(f.body) + '</p></div>'
-      + '<div class="site-footer__clock"><span class="user-dot" aria-hidden="true"></span><span>Kolkata · ' + esc(getKolkataTime()) + ' IST · Studio open</span></div>'
+      + '<div class="site-footer__clock">Kolkata · ' + esc(getKolkataTime()) + ' IST · Studio open</div>'
     + '</div>'
     + '<div class="site-footer__links">'
       + f.links.map(l => '<button type="button" data-site-nav="' + esc(l.id) + '">' + esc(l.label) + '</button>').join('')
     + '</div>'
     + '<div class="site-footer__meta">'
-      + '<span>Need the words? VRYKS Copy writes them: <a href="https://' + esc(SITE_META.copyDomain) + '" target="_blank" rel="noopener noreferrer">' + esc(SITE_META.copyDomain) + '</a> · The whole studio: <a href="https://' + esc(SITE_META.studioDomain) + '" target="_blank" rel="noopener noreferrer">' + esc(SITE_META.studioDomain) + '</a></span>'
+      + '<span>Need the words? VRYKS Copy writes them: <button type="button" class="inline-link" data-safari-tab="copy">' + esc(SITE_META.copyDomain) + '</button> · The whole studio: <button type="button" class="inline-link" data-safari-tab="studio">' + esc(SITE_META.studioDomain) + '</button></span>'
       + '<span><a href="mailto:' + esc(SITE_META.email) + '">' + esc(SITE_META.email) + '</a> · ' + esc(f.origin) + ' · ' + esc(f.signOff) + '</span>'
       + '<span>© VRYKS ' + yr + '</span>'
     + '</div>'
   + '</footer>';
 }
 
+function render404Html() {
+  return '<div style="text-align:center;padding:48px 20px">'
+    + '<h2>' + esc(PAGE_404.headline) + '</h2>'
+    + '<p>' + esc(PAGE_404.body) + '</p>'
+    + '<button type="button" class="action-button" data-site-nav="home">' + esc(PAGE_404.button) + '</button>'
+  + '</div>';
+}
+
+function renderAgencyTabPage(tab) {
+  return '<div class="site-content">'
+    + '<div class="section-block">'
+      + '<div class="site-kicker">' + esc(tab.eyebrow) + '</div>'
+      + '<h1 class="hero-title">' + esc(tab.headline) + '</h1>'
+      + '<p class="lead-copy">' + esc(tab.body) + '</p>'
+    + '</div>'
+    + '<div class="card-grid-' + (tab.pillars.length === 4 ? '2' : '3') + '">'
+      + tab.pillars.map(p => '<div class="editorial-col"><h3>' + esc(p.title) + '</h3><p style="margin:0">' + esc(p.copy) + '</p></div>').join('')
+    + '</div>'
+    + '<div class="btn-row">'
+      + tab.links.map((lk, i) => lk.external
+        ? '<a class="action-button" href="' + esc(lk.external) + '" target="_blank" rel="noopener noreferrer">' + esc(lk.label) + '</a>'
+        : lk.tab
+          ? '<button type="button" class="' + (i === 0 ? 'action-button' : 'ghost-button') + '" data-safari-tab="' + esc(lk.tab) + '">' + esc(lk.label) + '</button>'
+          : '<button type="button" class="' + (i === 0 ? 'action-button' : 'ghost-button') + '" data-app="' + esc(lk.route) + '">' + esc(lk.label) + '</button>'
+      ).join('')
+    + '</div>'
+  + '</div>'
+  + renderSiteFooter();
+}
+
 function siteAppView(win) {
-  const sub = win.route.split('/')[1] || 'home';
+  const tabObj = SAFARI_AGENCY_TABS.find(t => t.id === safariState.activeTab) || SAFARI_AGENCY_TABS[0];
+  const sub = safariState.marketingSub || 'home';
+
+  const tabBarEl = win.el.querySelector('#safari-tabbar');
+  if (tabBarEl) {
+    tabBarEl.innerHTML = SAFARI_AGENCY_TABS.map(t =>
+      '<button type="button" role="tab" class="safari-tab ' + (t.id === tabObj.id ? 'active' : '') + '" data-safari-tab="' + esc(t.id) + '" aria-selected="' + (t.id === tabObj.id) + '">'
+        + '<span class="safari-tab__dot"></span>'
+        + '<span>' + esc(t.title) + '</span>'
+      + '</button>'
+    ).join('');
+  }
+
+  const addrEl = win.el.querySelector('#safari-address');
+  if (addrEl) {
+    addrEl.textContent = tabObj.id === 'marketing'
+      ? 'vryks.marketing/' + sub
+      : tabObj.url;
+  }
+
+  const sidebarHtml = safariState.sidebarOpen
+    ? '<aside class="safari-bookmarks"><strong>Bookmarks</strong>'
+      + '<small>VRYKS Marketing</small>'
+      + ['home', 'work', 'case-00', 'services', 'notes', 'how-we-work', 'about', 'faq', 'start'].map(p =>
+          '<button type="button" data-site-nav="' + p + '">' + esc(p) + '</button>'
+        ).join('')
+      + '<small>Agency Sites</small>'
+      + SAFARI_AGENCY_TABS.map(t => '<button type="button" data-safari-tab="' + esc(t.id) + '">' + esc(t.url) + '</button>').join('')
+    + '</aside>'
+    : '';
+
+  if (tabObj.id !== 'marketing') {
+    return '<div class="safari-layout">' + sidebarHtml + '<div class="site-shell">' + renderAgencyTabPage(tabObj) + '</div></div>';
+  }
+
   let pageHtml = '';
   if (sub === 'home') pageHtml = renderHomeContent();
   else if (sub === 'work') pageHtml = renderWorkContent(true);
@@ -963,85 +1074,184 @@ function siteAppView(win) {
   else if (sub === 'audit') pageHtml = renderStartContent(true, 'audit');
   else pageHtml = render404Html();
 
-  return '<div class="site-shell">'
-    + '<div class="site-nav">'
-      + '<button type="button" class="site-brand" data-site-nav="home"><img src="assets/v-mark.png" alt=""><span>VRYKS Marketing</span></button>'
-      + '<div class="site-nav__links">'
-        + SITE_META.nav.map(n => '<button type="button" data-site-nav="' + esc(n.id) + '" class="' + (sub === n.id ? 'active' : '') + '">' + esc(n.label) + '</button>').join('')
+  return '<div class="safari-layout">'
+    + sidebarHtml
+    + '<div class="site-shell">'
+      + '<div class="site-nav">'
+        + '<button type="button" class="site-brand" data-site-nav="home"><img src="assets/v-mark.png" alt=""><span>VRYKS Marketing</span></button>'
+        + '<div class="site-nav__links">'
+          + SITE_META.nav.map(n => '<button type="button" data-site-nav="' + esc(n.id) + '" class="' + (sub === n.id ? 'active' : '') + '">' + esc(n.label) + '</button>').join('')
+        + '</div>'
+        + '<button type="button" class="action-button" data-site-nav="start">' + esc(SITE_META.ctaLabel) + '</button>'
       + '</div>'
-      + '<button type="button" class="action-button" data-site-nav="start">' + esc(SITE_META.ctaLabel) + '</button>'
+      + '<div class="site-content">' + pageHtml + '</div>'
+      + renderSiteFooter()
     + '</div>'
-    + '<div class="site-content">' + pageHtml + '</div>'
-    + renderSiteFooter()
   + '</div>';
 }
 
-function render404Html() {
-  return '<div class="info-card" style="text-align:center;padding:36px 20px">'
-    + '<h2>' + esc(PAGE_404.headline) + '</h2>'
-    + '<p>' + esc(PAGE_404.body) + '</p>'
-    + '<button type="button" class="action-button" data-site-nav="home">' + esc(PAGE_404.button) + '</button>'
+/* Native App 1: Finder & Work Cases Folder View with Right-Side Preview Inspector */
+function buildCaseReadmeText(cid) {
+  if (cid === 'case-00') {
+    return [
+      '# CASE 00 — WE AUDITED OURSELVES FIRST',
+      'Account: @vryks.studio (Instagram)',
+      'Audit Date: 1 December 2026',
+      '',
+      '## STARTING POINT',
+      CASE_00.startingPoint.headline,
+      CASE_00.startingPoint.body,
+      '',
+      '## WHAT WAS BROKEN',
+      CASE_00.whatWasBroken.headline,
+      CASE_00.whatWasBroken.body,
+      '',
+      '## WHAT THE DATA SAID',
+      CASE_00.whatDataSaid.headline,
+      CASE_00.whatDataSaid.body,
+      '',
+      '## WHAT WE DECIDED',
+      ...CASE_00.decisions.map((d, i) => `${i + 1}. ${d}`),
+      '',
+      '## WHAT WE BUILT',
+      CASE_00.whatWeBuilt,
+      '',
+      '## RESULTS (30 DAYS)',
+      ...CASE_00.metrics.map(m => `${m.metric}: ${m.before} -> ${m.after} (${m.period})`),
+      '',
+      '## LESSON',
+      CASE_00.lesson
+    ].join('\n');
+  }
+  const c = CASES_LIST.find(x => x.id === cid);
+  if (!c) return '';
+  return [
+    `# ${c.title.toUpperCase()} — CASE STUDY README`,
+    `Brand Type: ${c.brandType}`,
+    `Market: ${c.market}`,
+    `Disciplines: ${c.disciplines.join(' · ')}`,
+    `Timeline: ${c.timeline}`,
+    `Live Site: ${c.url}`,
+    '',
+    '## THE BRAND',
+    c.theBrand,
+    '',
+    '## WHAT WAS BROKEN',
+    c.whatWasBroken,
+    '',
+    '## WHAT WE DECIDED',
+    c.whatWeDecided,
+    '',
+    '## WHAT WE BUILT',
+    ...c.whatWeBuilt.map(b => `- ${b.area}: ${b.made}`),
+    '',
+    '## WHAT HAPPENED',
+    ...c.whatHappened.map(m => `- ${m.metric}: ${m.before} -> ${m.after} (${m.period})`),
+    '',
+    '## CLIENT TESTIMONIAL',
+    c.testimonial,
+    '',
+    '## THE LESSON',
+    c.lesson
+  ].join('\n');
+}
+
+function renderFinderProjectFolder(cid, backNav) {
+  const isCase00 = cid === 'case-00';
+  const c = isCase00 ? null : CASES_LIST.find(x => x.id === cid);
+  if (!isCase00 && !c) return '<p>Folder not found.</p>';
+
+  const title = isCase00 ? 'Case 00 — Self Audit' : c.title;
+  const sub = isCase00 ? 'VRYKS · @vryks.studio · 1 Dec 2026' : (c.brandType + ' · ' + c.market);
+  const safariRoute = isCase00 ? 'site/case-00' : 'site/case:' + c.id;
+  const liveUrl = isCase00 ? '' : c.url;
+  const readmeRoute = 'editor/' + (isCase00 ? 'case-00' : 'case:' + c.id);
+  const summary = isCase00 ? CASE_00.teaser : c.oneLineResult;
+
+  const files = [
+    { name: 'README.txt', meta: 'Plain text · Open in TextEdit', art: 'document', action: 'data-app="' + readmeRoute + '"' },
+    { name: isCase00 ? 'Audit_Report.pdf' : 'Site_Preview.webp', meta: isCase00 ? 'PDF Document · Preview' : 'Site Snapshot · Preview on side', art: isCase00 ? 'pdf' : 'imgfile', action: isCase00 ? 'data-app="preview/case-00"' : 'data-app="' + safariRoute + '"' },
+    { name: 'Case_Study.webloc', meta: 'Safari Link · Open in Safari', art: 'webloc', action: 'data-app="' + safariRoute + '"' },
+    ...(liveUrl ? [{ name: liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') + '.webloc', meta: 'External Website Shortcut', art: 'webloc', href: liveUrl }] : [])
+  ];
+
+  const previewImg = (!isCase00 && c.image)
+    ? '<img class="finder-preview-img" src="assets/' + esc(c.image) + '" alt="' + esc(c.title) + '">'
+    : '<div class="finder-preview-placeholder"><strong>' + esc(title) + '</strong><span>' + esc(liveUrl ? liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : '@vryks.studio') + '</span></div>';
+
+  return '<div class="finder-folder-split">'
+    + '<div class="finder-folder-main">'
+      + '<div class="folder-group"><button type="button" class="back-link" style="margin:0" data-win-nav="' + esc(backNav) + '"><i>' + symbol('back') + '</i>Work & Cases / ' + esc(title) + '</button><span>' + files.length + ' items</span></div>'
+      + '<div class="project-grid">'
+        + files.map(f => f.href
+          ? '<a class="project-tile finder-file-tile" href="' + esc(f.href) + '" target="_blank" rel="noopener noreferrer"><i class="project-icon">' + artwork(f.art) + '</i><strong>' + esc(f.name) + '</strong><small>' + esc(f.meta) + '</small></a>'
+          : '<button type="button" class="project-tile finder-file-tile" ' + f.action + '><i class="project-icon">' + artwork(f.art) + '</i><strong>' + esc(f.name) + '</strong><small>' + esc(f.meta) + '</small></button>'
+        ).join('')
+      + '</div>'
+    + '</div>'
+    + '<aside class="finder-preview-pane" aria-label="Folder item preview">'
+      + previewImg
+      + '<div class="finder-preview-meta">'
+        + '<h4>' + esc(title) + '</h4>'
+        + '<small>' + esc(sub) + '</small>'
+        + '<p>' + esc(summary) + '</p>'
+      + '</div>'
+      + '<div class="finder-preview-actions">'
+        + '<button type="button" class="action-button" data-app="' + esc(readmeRoute) + '">Open README.txt</button>'
+        + '<button type="button" class="ghost-button" data-app="' + esc(safariRoute) + '">Open in Safari</button>'
+        + (liveUrl ? '<a class="ghost-button finder-ext-link" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">Visit Live Site</a>' : '')
+      + '</div>'
+    + '</aside>'
   + '</div>';
 }
 
-/* Native App Views */
 function finderView(win) {
   const parts = win.route.split('/');
   const sub = parts[1] || 'folder:desktop';
 
-  if (sub === 'detail:services' && parts[2]) {
-    const s = SERVICES_DATA.find(x => x.id === parts[2]);
-    if (s) {
-      return '<button type="button" class="back-link" data-win-nav="finder/folder:services"><i>' + symbol('back') + '</i>Nine Services</button>'
-        + '<div class="mkt-card__kicker">' + esc(s.num + ' · ' + s.name) + '</div>'
-        + '<h2>' + esc(s.headline) + '</h2>'
-        + (s.body ? '<p>' + esc(s.body) + '</p>' : '')
-        + '<div class="info-card"><p><strong>Includes:</strong> ' + esc(s.includes) + '</p><p><strong>Best for:</strong> ' + esc(s.bestFor) + '</p><p style="margin:0"><strong>We measure:</strong> ' + esc(s.measure) + '</p></div>'
-        + (s.note ? '<p class="micro-note" style="margin-top:10px">' + esc(s.note) + '</p>' : '')
-        + '<div style="margin-top:14px">' + ctaBtn('start', 'Book a Working Session') + '</div>';
-    }
+  if (sub === 'case' && parts[2]) {
+    return renderFinderProjectFolder(parts[2], 'finder/folder:work');
   }
-  if (sub === 'detail:work' && parts[2]) {
-    if (parts[2] === 'case-00') return renderCase00Html(false);
-    const c = CASES_LIST.find(x => x.id === parts[2]);
-    if (c) return renderCaseStudyTemplate(c, false);
+  if (sub === 'detail:services' && parts[2]) {
+    openApp('services/' + parts[2]);
   }
 
   const folderHeading = (title, count) => '<div class="folder-group"><span>' + esc(title) + '</span><span>' + count + ' items</span></div>';
 
-  if (sub === 'folder:services') {
-    return folderHeading('Macintosh HD / VRYKS / Nine Services', SERVICES_DATA.length)
+  if (sub === 'folder:work') {
+    const folders = [
+      { id: 'case-00', title: 'Case 00 — Self Audit', sub: 'Instagram Audit · 4 files' },
+      ...CASES_LIST.map(c => ({ id: c.id, title: c.title, sub: c.keyNumber + ' · 4 files' }))
+    ];
+    return folderHeading('Macintosh HD / VRYKS / Work & Cases (Folders)', folders.length)
       + (win.viewMode === 'list'
-        ? '<div class="list">' + SERVICES_DATA.map(s => '<button type="button" class="entry" data-win-nav="finder/detail:services/' + esc(s.id) + '"><i class="mini-art">' + artwork('folder-services') + '</i><span><strong>' + esc(s.num + ' · ' + s.name) + '</strong><small>' + esc(s.shortDesc) + '</small></span><i>' + symbol('next') + '</i></button>').join('') + '</div>'
-        : '<div class="project-grid">' + SERVICES_DATA.map(s => '<button type="button" class="project-tile" data-win-nav="finder/detail:services/' + esc(s.id) + '"><i class="project-icon">' + artwork('folder-services') + '</i><strong>' + esc(s.name) + '</strong><small>' + esc(s.num) + '</small></button>').join('') + '</div>');
+        ? '<div class="list">' + folders.map(f => '<button type="button" class="entry" data-win-nav="finder/case/' + esc(f.id) + '"><i class="mini-art">' + artwork('folder-projects') + '</i><span><strong>' + esc(f.title) + '</strong><small>' + esc(f.sub) + '</small></span><i>' + symbol('next') + '</i></button>').join('') + '</div>'
+        : '<div class="project-grid">' + folders.map(f => '<button type="button" class="project-tile" data-win-nav="finder/case/' + esc(f.id) + '"><i class="project-icon">' + artwork('folder-projects') + '</i><strong>' + esc(f.title) + '</strong><small>' + esc(f.sub) + '</small></button>').join('') + '</div>');
   }
 
-  if (sub === 'folder:work') {
-    const items = [{ id: 'case-00', title: 'Case 00 · We audited ourselves first', sub: 'Instagram Audit · 1 Dec 2026', art: 'pdf' }, ...CASES_LIST.map(c => ({ id: c.id, title: c.title, sub: c.keyNumber + ' · ' + c.brandType, art: 'folder-projects' }))];
-    return folderHeading('Macintosh HD / VRYKS / Work & Cases', items.length)
-      + (win.viewMode === 'list'
-        ? '<div class="list">' + items.map(it => '<button type="button" class="entry" data-win-nav="finder/detail:work/' + esc(it.id) + '"><i class="mini-art">' + artwork(it.art) + '</i><span><strong>' + esc(it.title) + '</strong><small>' + esc(it.sub) + '</small></span><i>' + symbol('next') + '</i></button>').join('') + '</div>'
-        : '<div class="project-grid">' + items.map(it => '<button type="button" class="project-tile" data-win-nav="finder/detail:work/' + esc(it.id) + '"><i class="project-icon">' + artwork(it.art) + '</i><strong>' + esc(it.title) + '</strong><small>' + esc(it.sub) + '</small></button>').join('') + '</div>');
+  if (sub === 'folder:services') {
+    return folderHeading('Macintosh HD / VRYKS / Nine Services', SERVICES_DATA.length)
+      + '<div class="project-grid">' + SERVICES_DATA.map(s => '<button type="button" class="project-tile" data-app="services/' + esc(s.id) + '"><i class="project-icon">' + artwork('folder-services') + '</i><strong>' + esc(s.name) + '</strong><small>' + esc(s.num) + '</small></button>').join('') + '</div>';
   }
 
   if (sub === 'folder:docs') {
     return folderHeading('Macintosh HD / VRYKS / Documents', 5)
       + '<div class="list">'
-        + '<button type="button" class="entry" data-app="site/case-00"><i class="mini-art">' + artwork('pdf') + '</i><span><strong>Case_00_Instagram_Audit.pdf</strong><small>24 posts. Zero reels. 116 profile visits. 5 follows.</small></span><i>' + symbol('next') + '</i></button>'
-        + '<button type="button" class="entry" data-app="site/how-we-work"><i class="mini-art">' + artwork('document') + '</i><span><strong>How_We_Work.txt</strong><small>Five steps and three engagement models</small></span><i>' + symbol('next') + '</i></button>'
-        + '<button type="button" class="entry" data-app="cpl"><i class="mini-art">' + artwork('sheet') + '</i><span><strong>Cost_Per_Lead_Check.csv</strong><small>What does one enquiry really cost you?</small></span><i>' + symbol('next') + '</i></button>'
-        + '<button type="button" class="entry" data-app="about/faq"><i class="mini-art">' + artwork('document') + '</i><span><strong>Studio_FAQ.txt</strong><small>12 straight answers before you book</small></span><i>' + symbol('next') + '</i></button>'
-        + '<button type="button" class="entry" data-app="start"><i class="mini-art">' + artwork('contact') + '</i><span><strong>Book_Working_Session.txt</strong><small>45 minutes with a VRYKS director</small></span><i>' + symbol('next') + '</i></button>'
+        + '<button type="button" class="entry" data-app="preview/case-00"><i class="mini-art">' + artwork('pdf') + '</i><span><strong>Case 00 Audit.pdf</strong><small>Opens in Preview</small></span><i>' + symbol('next') + '</i></button>'
+        + '<button type="button" class="entry" data-app="editor/how-we-work"><i class="mini-art">' + artwork('document') + '</i><span><strong>How We Work.txt</strong><small>Opens in TextEdit</small></span><i>' + symbol('next') + '</i></button>'
+        + '<button type="button" class="entry" data-app="editor/faq"><i class="mini-art">' + artwork('document') + '</i><span><strong>Studio FAQ.txt</strong><small>Opens in TextEdit</small></span><i>' + symbol('next') + '</i></button>'
+        + '<button type="button" class="entry" data-app="cpl"><i class="mini-art">' + artwork('estimator') + '</i><span><strong>Calculator.app</strong><small>Basic & Cost-Per-Lead Check</small></span><i>' + symbol('next') + '</i></button>'
+        + '<button type="button" class="entry" data-app="site/tab:studio"><i class="mini-art">' + artwork('webloc') + '</i><span><strong>vryks.com.webloc</strong><small>Safari Tab Shortcut</small></span><i>' + symbol('next') + '</i></button>'
       + '</div>';
   }
 
   const rootItems = [
-    { label: 'VRYKS.marketing', desc: 'Full website experience', art: 'site', app: 'site/home' },
-    { label: 'Work & Cases', desc: 'Case 00 + 6 client cases', art: 'folder-projects', nav: 'finder/folder:work' },
+    { label: 'Work & Cases', desc: '7 project folders', art: 'folder-projects', nav: 'finder/folder:work' },
     { label: 'Nine Services', desc: '01 through 09', art: 'folder-services', nav: 'finder/folder:services' },
-    { label: 'Studio Notes', desc: 'BARK, Docker, Cadbury, Spotify', art: 'folder-playbooks', app: 'notes' },
-    { label: 'Documents', desc: 'Audits, FAQ & How We Work', art: 'folder', nav: 'finder/folder:docs' },
-    { label: 'CPL Check', desc: 'Enquiry cost calculator', art: 'estimator', app: 'cpl' }
+    { label: 'Documents', desc: 'TextEdit, PDF & Safari shortcuts', art: 'folder', nav: 'finder/folder:docs' },
+    { label: 'Safari (VRYKS)', desc: '6 agency tabs open', art: 'site', app: 'site/home' },
+    { label: 'Calculator', desc: 'Basic & CPL Check', art: 'estimator', app: 'cpl' },
+    { label: 'Studio Notes', desc: 'Brand teardowns', art: 'notes', app: 'notes' }
   ];
   return folderHeading('Desktop — VRYKS Marketing', rootItems.length)
     + (win.viewMode === 'list'
@@ -1051,31 +1261,305 @@ function finderView(win) {
 
 function workAppView(win) {
   const [, key] = win.route.split('/');
-  if (key === 'case-00') return renderCase00Html(false);
-  if (key) {
-    const c = CASES_LIST.find(x => x.id === key);
-    if (c) return renderCaseStudyTemplate(c, false);
-  }
-  return renderWorkContent(false);
+  if (key) return renderFinderProjectFolder(key, 'work');
+  const folders = [
+    { id: 'case-00', title: 'Case 00 — Self Audit', sub: 'Instagram · 4 files' },
+    ...CASES_LIST.map(c => ({ id: c.id, title: c.title, sub: c.keyNumber + ' · 4 files' }))
+  ];
+  const sel = win.selectedWorkCase || 'realtrip';
+  const activeCase = sel === 'case-00' ? null : (CASES_LIST.find(x => x.id === sel) || CASES_LIST[0]);
+  const previewTitle = sel === 'case-00' ? 'Case 00 — Self Audit' : activeCase.title;
+  const previewSub = sel === 'case-00' ? '@vryks.studio · 1 Dec 2026' : (activeCase.brandType + ' · ' + activeCase.market);
+  const previewImg = (activeCase && activeCase.image)
+    ? '<img class="finder-preview-img" src="assets/' + esc(activeCase.image) + '" alt="' + esc(activeCase.title) + '">'
+    : '<div class="finder-preview-placeholder"><strong>' + esc(previewTitle) + '</strong><span>' + esc(activeCase ? activeCase.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : '@vryks.studio') + '</span></div>';
+
+  return '<div class="finder-folder-split">'
+    + '<div class="finder-folder-main">'
+      + '<div class="folder-group"><span>Macintosh HD / VRYKS / Work & Cases</span><button type="button" class="ghost-button" data-app="site/work">Open Web Filter in Safari</button></div>'
+      + '<div class="project-grid">'
+        + folders.map(f => '<button type="button" class="project-tile ' + (sel === f.id ? 'selected-folder' : '') + '" data-work-pick="' + esc(f.id) + '" data-win-nav="work/' + esc(f.id) + '"><i class="project-icon">' + artwork('folder-projects') + '</i><strong>' + esc(f.title) + '</strong><small>' + esc(f.sub) + '</small></button>').join('')
+      + '</div>'
+    + '</div>'
+    + '<aside class="finder-preview-pane">'
+      + previewImg
+      + '<div class="finder-preview-meta"><h4>' + esc(previewTitle) + '</h4><small>' + esc(previewSub) + '</small><p>' + esc(sel === 'case-00' ? CASE_00.teaser : activeCase.oneLineResult) + '</p></div>'
+      + '<div class="finder-preview-actions">'
+        + '<button type="button" class="action-button" data-win-nav="work/' + esc(sel) + '">Open Folder</button>'
+        + '<button type="button" class="ghost-button" data-app="' + (sel === 'case-00' ? 'site/case-00' : 'site/case:' + sel) + '">Open in Safari</button>'
+      + '</div>'
+    + '</aside>'
+  + '</div>';
 }
 
+/* Native App 2: TextEdit (Image 1 Reference — Dark Line-Numbered Editor + Bottom Status Bar) */
+function getEditorDoc(key) {
+  if (key && key.startsWith('case:')) {
+    const cid = key.slice(5);
+    const c = CASES_LIST.find(x => x.id === cid);
+    return {
+      filename: (c ? c.id : 'case') + '_README.txt',
+      format: 'TXT',
+      path: 'Work & Cases / ' + (c ? c.title : cid) + ' / README.txt',
+      safariRoute: 'site/case:' + cid,
+      text: buildCaseReadmeText(cid)
+    };
+  }
+  if (key === 'case-00') {
+    return {
+      filename: 'Case_00_Audit.txt',
+      format: 'TXT',
+      path: 'Work & Cases / Case 00 / README.txt',
+      safariRoute: 'site/case-00',
+      text: buildCaseReadmeText('case-00')
+    };
+  }
+  if (key === 'faq') {
+    return {
+      filename: 'Studio_FAQ.txt',
+      format: 'TXT',
+      path: 'Documents / Studio_FAQ.txt',
+      safariRoute: 'site/faq',
+      text: [
+        '# QUESTIONS FOUNDERS ASK US',
+        '# VRYKS Marketing · ' + SITE_META.email,
+        '',
+        ...FAQ_DATA.flatMap((f, i) => [`${String(i + 1).padStart(2, '0')}. ${f.q}`, f.a, ''])
+      ].join('\n')
+    };
+  }
+  return {
+    filename: 'How_We_Work.txt',
+    format: 'TXT',
+    path: 'Documents / How_We_Work.txt',
+    safariRoute: 'site/how-we-work',
+    text: [
+      '# HOW WE WORK — PROCESS AND ENGAGEMENT',
+      '# ' + HOW_WE_WORK_DATA.headline,
+      '',
+      ...HOW_WE_WORK_DATA.steps.flatMap(s => [`## ${s.num} · ${s.title}`, s.copy, '']),
+      '## WHAT WE NEED FROM YOU',
+      ...HOW_WE_WORK_DATA.whatWeNeed.map(w => `- ${w}`),
+      '',
+      '## THREE WAYS TO WORK WITH US',
+      ...HOW_WE_WORK_DATA.models.flatMap(m => [`### ${m.name} — ${m.line}`, m.body, ...m.bullets.map(b => `  * ${b}`), `  Best for: ${m.bestFor}`, '']),
+      '## PRICING',
+      HOW_WE_WORK_DATA.pricingBody
+    ].join('\n')
+  };
+}
+
+function editorAppView(win) {
+  const [, key] = win.route.split('/');
+  const doc = getEditorDoc(key || 'how-we-work');
+  const lines = doc.text.split('\n');
+  const chars = doc.text.length;
+  const words = doc.text.trim().split(/\s+/).filter(Boolean).length;
+
+  win.el.querySelector('.win-title').textContent = doc.filename;
+
+  const formatLine = ln => {
+    if (!ln) return '&nbsp;';
+    if (ln.startsWith('# ')) return '<span class="ed-h1">' + esc(ln) + '</span>';
+    if (ln.startsWith('## ') || ln.startsWith('### ')) return '<span class="ed-h2">' + esc(ln) + '</span>';
+    if (/^\d{2}\./.test(ln) || /^[-*] /.test(ln)) return '<span class="ed-key">' + esc(ln) + '</span>';
+    const colonIdx = ln.indexOf(': ');
+    if (colonIdx > 0 && colonIdx < 28) {
+      return '<span class="ed-prop">' + esc(ln.slice(0, colonIdx + 1)) + '</span>' + esc(ln.slice(colonIdx + 1));
+    }
+    return esc(ln);
+  };
+
+  return '<div class="editor-shell">'
+    + '<div class="editor-subbar">'
+      + '<span class="editor-path">' + esc(doc.path) + '</span>'
+      + '<div class="btn-row">'
+        + '<span class="editor-badge">' + esc(doc.format) + '</span>'
+        + '<button type="button" class="editor-action-btn" data-app="' + esc(doc.safariRoute) + '">Open in Safari</button>'
+      + '</div>'
+    + '</div>'
+    + '<div class="editor-scroller">'
+      + lines.map((ln, idx) => {
+          const n = idx + 1;
+          return '<div class="editor-line ' + (editorState.activeLine === n ? 'active' : '') + '" data-ed-line="' + n + '">'
+            + '<span class="editor-ln">' + n + '</span>'
+            + '<span class="editor-code">' + formatLine(ln) + '</span>'
+          + '</div>';
+        }).join('')
+    + '</div>'
+    + '<div class="editor-statusbar">'
+      + '<span>Lines: <strong>' + lines.length + '</strong> &nbsp; Characters: <strong>' + chars.toLocaleString('en-US') + '</strong> &nbsp; Words: <strong>' + words + '</strong></span>'
+      + '<span>Unicode (UTF-8) &nbsp;|&nbsp; LF</span>'
+    + '</div>'
+  + '</div>';
+}
+
+/* Native App 3: Preview (macOS PDF Sheet on Dark Workspace) */
+function previewAppView(win) {
+  const c = CASE_00;
+  win.el.querySelector('.win-title').textContent = 'Case 00 Audit.pdf — Page 1 of 1';
+  return '<div class="preview-canvas">'
+    + '<div class="preview-toolbar-bar"><span>Page 1 of 1 · @vryks.studio</span><button type="button" class="ghost-button" data-app="site/case-00">Open in Safari</button></div>'
+    + '<div class="pdf-sheet">'
+      + '<div class="pdf-head"><span>VRYKS MARKETING · SELF-AUDIT</span><span>1 DECEMBER 2026</span></div>'
+      + '<h1>' + esc(c.title) + '</h1>'
+      + '<p class="pdf-sub">' + esc(c.subheadline) + '</p>'
+      + '<h4>' + esc(c.startingPoint.headline) + '</h4><p>' + esc(c.startingPoint.body) + '</p>'
+      + '<h4>' + esc(c.whatWasBroken.headline) + '</h4><p>' + esc(c.whatWasBroken.body) + '</p>'
+      + '<h4>' + esc(c.whatDataSaid.headline) + '</h4><p>' + esc(c.whatDataSaid.body) + '</p>'
+      + '<h4>What We Decided</h4><ul>' + c.decisions.map(d => '<li>' + esc(d) + '</li>').join('') + '</ul>'
+      + '<h4>What Happened (30-Day Window)</h4>'
+      + '<table class="pdf-table"><thead><tr><th>Metric</th><th>Before</th><th>After</th><th>Period</th></tr></thead><tbody>'
+        + c.metrics.map(m => '<tr><td>' + esc(m.metric) + '</td><td>' + esc(m.before) + '</td><td><strong>' + esc(m.after) + '</strong></td><td>' + esc(m.period) + '</td></tr>').join('')
+      + '</tbody></table>'
+      + '<p class="pdf-foot">' + esc(c.lesson) + '</p>'
+    + '</div>'
+  + '</div>';
+}
+
+/* Native App 4: Calculator (Image 2 Reference — macOS Sequoia Calculator + CPL Check Mode) */
+function pressCalcKey(key) {
+  if (key === 'AC') {
+    calcState.display = '0'; calcState.prev = null; calcState.op = null; calcState.fresh = true; calcState.expr = '';
+    return;
+  }
+  if (key === 'back') {
+    if (calcState.fresh) return;
+    calcState.display = calcState.display.length > 1 ? calcState.display.slice(0, -1) : '0';
+    if (calcState.display === '0') calcState.fresh = true;
+    return;
+  }
+  if (key === 'neg') {
+    if (calcState.display === '0') return;
+    calcState.display = calcState.display.startsWith('-') ? calcState.display.slice(1) : '-' + calcState.display;
+    return;
+  }
+  if (key === '%') {
+    calcState.display = String(Number(calcState.display) / 100);
+    return;
+  }
+  if (['+', '-', '×', '÷'].includes(key)) {
+    if (calcState.op && !calcState.fresh) pressCalcKey('=');
+    calcState.prev = Number(calcState.display);
+    calcState.op = key;
+    calcState.expr = calcState.display + ' ' + key;
+    calcState.fresh = true;
+    return;
+  }
+  if (key === '=') {
+    if (calcState.op === null || calcState.prev === null) return;
+    const cur = Number(calcState.display);
+    let out = cur;
+    if (calcState.op === '+') out = calcState.prev + cur;
+    else if (calcState.op === '-') out = calcState.prev - cur;
+    else if (calcState.op === '×') out = calcState.prev * cur;
+    else if (calcState.op === '÷') out = cur === 0 ? 'Error' : calcState.prev / cur;
+    calcState.expr = calcState.prev + ' ' + calcState.op + ' ' + cur + ' =';
+    calcState.display = out === 'Error' ? 'Error' : String(Number(out.toPrecision(10)));
+    calcState.prev = null; calcState.op = null; calcState.fresh = true;
+    return;
+  }
+  if (key === '.') {
+    if (calcState.fresh) { calcState.display = '0.'; calcState.fresh = false; return; }
+    if (!calcState.display.includes('.')) calcState.display += '.';
+    return;
+  }
+  // Digit
+  if (calcState.fresh || calcState.display === '0' || calcState.display === 'Error') {
+    calcState.display = key;
+    calcState.fresh = false;
+  } else if (calcState.display.length < 12) {
+    calcState.display += key;
+  }
+}
+
+function cplAppView(win) {
+  const modeMenu = calcState.menuOpen
+    ? '<div class="calc-mode-pop" role="menu">'
+        + '<button type="button" data-calc-mode="basic">' + (calcState.mode === 'basic' ? '✓ ' : '') + 'Basic</button>'
+        + '<button type="button" data-calc-mode="cpl">' + (calcState.mode === 'cpl' ? '✓ ' : '') + 'CPL Check (Cost / Enquiry)</button>'
+        + '<button type="button" data-calc-mode="models">' + (calcState.mode === 'models' ? '✓ ' : '') + 'Engagement Models</button>'
+      + '</div>'
+    : '';
+
+  const topSwitch = '<div class="calc-top-row">'
+    + '<span class="calc-mode-label">' + (calcState.mode === 'basic' ? 'Basic' : calcState.mode === 'cpl' ? 'CPL Check' : 'Models') + '</span>'
+    + '<button type="button" class="calc-mode-btn" data-action="toggle-calc-menu" aria-label="Calculator modes" title="Switch Calculator Mode"><i>' + symbol('calculator') + '</i></button>'
+    + modeMenu
+  + '</div>';
+
+  if (calcState.mode === 'cpl') {
+    return '<div class="calc-shell calc-shell--cpl">'
+      + topSwitch
+      + '<div class="calc-cpl-body">'
+        + '<div class="calc-cpl-readout">'
+          + '<small>Cost per real enquiry</small>'
+          + '<strong>' + (cplState.calculated ? (cplState.zero ? 'No enquiries' : cplState.costPerLead.toLocaleString('en-IN', { maximumFractionDigits: 0 })) : '—') + '</strong>'
+        + '</div>'
+        + '<form class="calc-cpl-form" data-cpl-form="1">'
+          + '<label>Monthly spend (₹ or $)<input type="number" name="spend" min="0" step="any" placeholder="100000" value="' + esc(cplState.spend) + '" required></label>'
+          + '<label>Real enquiries last month<input type="number" name="enquiries" min="0" step="1" placeholder="50" value="' + esc(cplState.enquiries) + '" required></label>'
+          + '<button type="submit" class="calc-orange-pill">Work it out</button>'
+        + '</form>'
+        + (cplState.calculated ? '<p class="calc-cpl-note">' + esc(cplState.zero ? HOME_COPY.cpl.zeroResult : 'Bring this number to the Working Session, and we will show you what moves it.') + '</p>' : '')
+        + '<button type="button" class="calc-dark-pill" data-app="start">Book a Working Session</button>'
+      + '</div>'
+    + '</div>';
+  }
+
+  if (calcState.mode === 'models') {
+    return '<div class="calc-shell calc-shell--cpl">'
+      + topSwitch
+      + '<div class="calc-cpl-body">'
+        + '<p class="calc-cpl-note" style="margin-top:0">' + esc(HOW_WE_WORK_DATA.pricingBody) + '</p>'
+        + HOW_WE_WORK_DATA.models.map(m => '<div class="calc-model-row"><strong>' + esc(m.name) + '</strong><small>' + esc(m.line) + '</small></div>').join('')
+        + '<button type="button" class="calc-orange-pill" data-app="start">Book a Working Session</button>'
+      + '</div>'
+    + '</div>';
+  }
+
+  const keys = [
+    ['back', 'fn'], ['AC', 'fn'], ['%', 'fn'], ['÷', 'op'],
+    ['7', 'num'], ['8', 'num'], ['9', 'num'], ['×', 'op'],
+    ['4', 'num'], ['5', 'num'], ['6', 'num'], ['-', 'op'],
+    ['1', 'num'], ['2', 'num'], ['3', 'num'], ['+', 'op'],
+    ['neg', 'num'], ['0', 'num'], ['.', 'num'], ['=', 'op']
+  ];
+  const labelFor = k => k === 'back' ? '⌫' : k === 'neg' ? '+/−' : k;
+
+  return '<div class="calc-shell">'
+    + topSwitch
+    + '<div class="calc-screen">'
+      + '<div class="calc-expr">' + esc(calcState.expr || ' ') + '</div>'
+      + '<div class="calc-val">' + esc(calcState.display) + '</div>'
+    + '</div>'
+    + '<div class="calc-grid">'
+      + keys.map(([k, cls]) => '<button type="button" class="calc-btn calc-btn--' + cls + '" data-calc-key="' + esc(k) + '">' + esc(labelFor(k)) + '</button>').join('')
+    + '</div>'
+  + '</div>';
+}
+
+/* Native App 5: Services Split Index */
 function servicesAppView(win) {
   const [, key] = win.route.split('/');
-  if (key) {
-    const s = SERVICES_DATA.find(x => x.id === key);
-    if (s) {
-      return '<button type="button" class="back-link" data-win-nav="services"><i>' + symbol('back') + '</i>All 9 Services</button>'
-        + '<div class="mkt-card__kicker">' + esc(s.num + ' · ' + s.name) + '</div>'
-        + '<h2>' + esc(s.headline) + '</h2>'
-        + (s.body ? '<p>' + esc(s.body) + '</p>' : '')
-        + '<div class="info-card"><p><strong>Includes:</strong> ' + esc(s.includes) + '</p><p><strong>Best for:</strong> ' + esc(s.bestFor) + '</p><p style="margin:0"><strong>We measure:</strong> ' + esc(s.measure) + '</p></div>'
-        + (s.note ? '<p class="micro-note" style="margin-top:10px">' + esc(s.note) + '</p>' : '')
-        + '<div style="margin-top:14px">' + ctaBtn('start', 'Book a Working Session') + '</div>';
-    }
-  }
-  return renderServicesContent(false);
+  const activeId = key || win.serviceId || SERVICES_DATA[0].id;
+  win.serviceId = activeId;
+  const s = SERVICES_DATA.find(x => x.id === activeId) || SERVICES_DATA[0];
+  return '<div class="editorial-block">'
+    + '<div class="site-kicker">' + esc(s.num + ' · ' + s.name) + '</div>'
+    + '<h2>' + esc(s.headline) + '</h2>'
+    + (s.body ? '<p class="lead-copy">' + esc(s.body) + '</p>' : '')
+    + '<div class="service-meta" style="margin:12px 0 18px">'
+      + '<div><strong>Includes:</strong> ' + esc(s.includes) + '</div>'
+      + '<div><strong>Best for:</strong> ' + esc(s.bestFor) + '</div>'
+      + '<div><strong>We measure:</strong> ' + esc(s.measure) + '</div>'
+      + (s.note ? '<div class="micro-note"><strong>Note:</strong> ' + esc(s.note) + '</div>' : '')
+    + '</div>'
+    + '<div class="btn-row">' + ctaBtn('start', 'Book a Working Session') + ctaBtn('site/services', 'View all in Safari', 'ghost-button') + '</div>'
+  + '</div>';
 }
 
+/* Native App 6: Apple Notes */
 function notesAppView(win) {
   const [, key] = win.route.split('/');
   const activeKey = key || win.noteId || 'bark';
@@ -1085,42 +1569,79 @@ function notesAppView(win) {
   const note = STUDIO_NOTES_DATA.items.find(n => n.id === activeKey) || STUDIO_NOTES_DATA.items[0];
   return '<div style="border-top:3px solid #facc15;padding-top:12px">'
     + '<img class="note-mark" src="assets/v-mark.png" alt="VRYKS mark">'
-    + '<div class="mkt-card__kicker" style="color:#facc15">' + esc(note.brand + ' · ' + note.series) + '</div>'
+    + '<div class="site-kicker" style="color:#eab308">' + esc(note.brand + ' · ' + note.series) + '</div>'
     + '<h2>' + esc(note.headline) + '</h2>'
     + '<p>' + esc(note.body) + '</p>'
     + '<div class="steal-box"><strong>Steal this:</strong> ' + esc(note.stealThis) + '</div>'
-    + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">'
+    + '<div class="btn-row" style="margin-top:16px">'
       + ctaBtn('start/audit', 'Get the free Brand Audit')
-      + ctaBtn('site/notes', 'View all Studio Notes', 'ghost-button')
+      + ctaBtn('site/notes', 'Read all in Safari', 'ghost-button')
     + '</div>'
   + '</div>';
 }
 
-function cplAppView() {
-  return headings('Cost-Per-Lead Check', 'We report rates, not vanity totals. Work out what one real enquiry costs you today.')
-    + renderCplWidget(false)
-    + '<div style="margin-top:18px"><h3>' + esc(HOW_WE_WORK_DATA.pricingHeadline) + '</h3><p>' + esc(HOW_WE_WORK_DATA.pricingBody) + '</p></div>'
-    + '<div class="card-grid-3">' + HOW_WE_WORK_DATA.models.map(m =>
-      '<div class="info-card"><div class="mkt-card__kicker">' + esc(m.name) + '</div><h4>' + esc(m.line) + '</h4><p style="margin:0">' + esc(m.bestFor) + '</p></div>'
-    ).join('') + '</div>';
-}
-
+/* Native App 7: Contacts (About & FAQ) */
 function aboutAppView(win) {
   const [, key] = win.route.split('/');
-  const tab = key || 'about';
-  return '<div class="pill-row">'
-      + '<button type="button" class="ghost-button" data-win-nav="about" aria-pressed="' + (tab === 'about') + '">About Studio</button>'
-      + '<button type="button" class="ghost-button" data-win-nav="about/how-we-work" aria-pressed="' + (tab === 'how-we-work') + '">How We Work</button>'
-      + '<button type="button" class="ghost-button" data-win-nav="about/faq" aria-pressed="' + (tab === 'faq') + '">FAQ (12)</button>'
+  const tab = key || win.aboutId || 'studio';
+  win.aboutId = tab;
+  if (tab === 'faq') return '<h2>Questions founders ask us.</h2>' + renderFaqContent(false, false);
+  if (tab === 'how-we-work') return renderHowWeWorkContent(false);
+  if (tab === 'beliefs') {
+    return '<h2>What We Believe</h2>' + ABOUT_DATA.beliefs.map(b => '<div class="contact-row"><strong>' + esc(b.title) + '</strong><span>' + esc(b.copy) + '</span></div>').join('');
+  }
+  return '<div class="contact-card-head">'
+      + '<div class="contact-monogram">V</div>'
+      + '<div><h2>VRYKS Marketing</h2><small>Design · Technology · Marketing · Production. One studio.</small></div>'
     + '</div>'
-    + (tab === 'faq' ? '<h2>Questions founders ask us.</h2>' + renderFaqContent(false, false)
-      : tab === 'how-we-work' ? renderHowWeWorkContent(false)
-      : renderAboutContent(false));
+    + '<div class="contact-fields">'
+      + '<div class="contact-row"><strong>email</strong><span><a href="mailto:' + esc(SITE_META.email) + '">' + esc(SITE_META.email) + '</a></span></div>'
+      + '<div class="contact-row"><strong>studio</strong><span><button type="button" class="inline-link" data-app="site/tab:studio">' + esc(SITE_META.studioDomain) + '</button></span></div>'
+      + '<div class="contact-row"><strong>copy</strong><span><button type="button" class="inline-link" data-app="site/tab:copy">' + esc(SITE_META.copyDomain) + '</button></span></div>'
+      + '<div class="contact-row"><strong>location</strong><span>Kolkata, India · ' + esc(getKolkataTime()) + ' IST · Operating globally</span></div>'
+      + ABOUT_DATA.directors.map(d => '<div class="contact-row"><strong>director</strong><span>' + esc(d.name + ' — ' + d.desc) + '</span></div>').join('')
+    + '</div>'
+    + '<div class="btn-row" style="margin-top:16px">' + ctaBtn('start', 'Book a Working Session') + ctaBtn('site/about', 'Open in Safari', 'ghost-button') + '</div>';
 }
 
+/* Native App 8: Mail Compose (Start / Working Session) */
 function startAppView(win) {
   const [, key] = win.route.split('/');
-  return renderStartContent(false, key === 'audit' ? 'audit' : key === 'session' ? 'session' : null);
+  if (key === 'audit' || key === 'session') startDraft.mode = key;
+  const isAudit = startDraft.mode === 'audit';
+  const s = START_DATA;
+  win.el.querySelector('.win-title').textContent = isAudit ? 'New Message — Free Brand Audit' : 'New Message — Book a Working Session';
+
+  if (startDraft.submitted) {
+    return '<div class="mail-compose-shell"><div class="cpl-result" style="margin:18px">'
+      + '<h3>' + esc(isAudit ? s.auditAlternative.confirmation : s.confirmation) + '</h3>'
+      + '<p>Brand: <strong>' + esc(startDraft.brand) + '</strong> · Email: <strong>' + esc(startDraft.email) + '</strong></p>'
+      + '<button type="button" class="ghost-button" data-action="reset-start-form">Compose another</button>'
+    + '</div></div>';
+  }
+
+  return '<form class="mail-compose-shell" data-start-form="1" novalidate>'
+    + '<div class="mail-toolbar">'
+      + '<div class="pill-row" style="margin:0">'
+        + '<button type="button" class="ghost-button" data-start-mode="session" aria-pressed="' + (!isAudit) + '">Working Session (45m)</button>'
+        + '<button type="button" class="ghost-button" data-start-mode="audit" aria-pressed="' + isAudit + '">Free Brand Audit</button>'
+      + '</div>'
+      + '<button type="submit" class="action-button" style="display:inline-flex;align-items:center;gap:6px"><i>' + symbol('send') + '</i><span>' + esc(isAudit ? 'Send Audit Request' : 'Send Request') + '</span></button>'
+    + '</div>'
+    + (startDraft.error ? '<div class="form-err" style="margin:10px 16px 0" role="alert">' + esc(startDraft.error) + '</div>' : '')
+    + '<div class="mail-headers">'
+      + '<div class="mail-hdr-row"><span>To:</span><strong>' + esc(SITE_META.email) + ' (VRYKS Director)</strong></div>'
+      + '<div class="mail-hdr-row"><span>From:</span><input name="email" type="email" value="' + esc(startDraft.email) + '" placeholder="you@company.com (We will send the invite here)"></div>'
+      + '<div class="mail-hdr-row"><span>Name:</span><input name="name" type="text" value="' + esc(startDraft.name) + '" placeholder="Your name"></div>'
+      + '<div class="mail-hdr-row"><span>Brand:</span><input name="brand" type="text" value="' + esc(startDraft.brand) + '" placeholder="Brand name and website"></div>'
+      + '<div class="mail-hdr-row"><span>Market:</span><select name="market">' + s.markets.map(o => '<option' + (startDraft.market === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>'
+        + '<span style="margin-left:12px">Stage:</span><select name="stage">' + s.stages.map(o => '<option' + (startDraft.stage === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></div>'
+      + '<div class="mail-hdr-row"><span>Need:</span><select name="need">' + s.needs.map(o => '<option' + (startDraft.need === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>'
+        + '<span style="margin-left:12px">Budget:</span><select name="budget">' + s.budgets.map(o => '<option' + (startDraft.budget === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></div>'
+      + '<div class="mail-hdr-row"><span>Target:</span><input name="targetMetric" type="text" value="' + esc(startDraft.targetMetric) + '" placeholder="Number you most want to move (e.g. cost per lead)"></div>'
+    + '</div>'
+    + '<textarea class="mail-body-input" name="notes" placeholder="' + esc(isAudit ? 'Share your website, social handles, and what feels off right now...' : 'What to bring: website & social handles, last 3 months of numbers, a brand you admire, 12-month goal. No slides needed.') + '">' + esc(startDraft.notes) + '</textarea>'
+  + '</form>';
 }
 
 function terminalView() {
@@ -1134,12 +1655,12 @@ function terminalView() {
 
 function labView() {
   const themeNow = document.documentElement.dataset.theme || 'dark';
-  return headings('Glass Lab', 'Tune real-time acrylic blur, specular sheen, wallpaper and studio ambience.')
+  return '<div class="editorial-block"><h2>Glass Lab</h2><p>Tune backdrop blur, specular sheen, wallpaper and studio ambience.</p></div>'
     + '<div class="lab-grid">'
-      + '<div class="info-card lab-control"><div class="lab-head"><label for="lab-blur">Acrylic blur</label><span class="lab-readout" id="lab-blur-val">' + glassState.blur + 'px</span></div><input id="lab-blur" class="lab-slider" data-lab="blur" type="range" min="18" max="48" step="1" value="' + glassState.blur + '"><small style="color:var(--muted)">Adjusts backdrop blur across windows, Dock and menus.</small></div>'
-      + '<div class="info-card lab-control"><div class="lab-head"><label for="lab-sheen">Specular sheen</label><span class="lab-readout" id="lab-sheen-val">' + Math.round(glassState.sheen * 100) + '%</span></div><input id="lab-sheen" class="lab-slider" data-lab="sheen" type="range" min="0" max="2" step="0.05" value="' + glassState.sheen + '"><small style="color:var(--muted)">Controls diagonal specular reflection on acrylic glass.</small></div>'
+      + '<div class="info-card lab-control"><div class="lab-head"><label for="lab-blur">Backdrop blur</label><span class="lab-readout" id="lab-blur-val">' + glassState.blur + 'px</span></div><input id="lab-blur" class="lab-slider" data-lab="blur" type="range" min="18" max="48" step="1" value="' + glassState.blur + '"></div>'
+      + '<div class="info-card lab-control"><div class="lab-head"><label for="lab-sheen">Surface sheen</label><span class="lab-readout" id="lab-sheen-val">' + Math.round(glassState.sheen * 100) + '%</span></div><input id="lab-sheen" class="lab-slider" data-lab="sheen" type="range" min="0" max="2" step="0.05" value="' + glassState.sheen + '"></div>'
       + '<div class="info-card lab-control"><div class="lab-head"><span>Appearance & Wallpaper</span><span class="lab-readout">' + themeNow[0].toUpperCase() + themeNow.slice(1) + '</span></div><div class="lab-toggles"><button type="button" class="ghost-button" data-theme-choice="dark" aria-pressed="' + (themeNow === 'dark') + '">Dark obsidian</button><button type="button" class="ghost-button" data-theme-choice="light" aria-pressed="' + (themeNow === 'light') + '">Light studio</button><button type="button" class="ghost-button" data-action="cycle-wallpaper">Next wallpaper</button></div></div>'
-      + '<div class="info-card lab-control"><div class="lab-head"><span>Studio ambience</span><span class="lab-readout" id="lab-audio-state">' + (ambient.playing ? 'Playing' : 'Paused') + '</span></div><div class="lab-toggles"><button type="button" class="action-button" id="lab-audio-btn" data-action="lab-audio">' + (ambient.playing ? 'Pause ambience' : 'Play ambience') + '</button><button type="button" class="ghost-button" data-action="lab-reset">Reset glass</button></div></div>'
+      + '<div class="info-card lab-control"><div class="lab-head"><span>Studio ambience</span><span class="lab-readout" id="lab-audio-state">' + (ambient.playing ? 'Playing' : 'Paused') + '</span></div><div class="lab-toggles"><button type="button" class="action-button" id="lab-audio-btn" data-action="lab-audio">' + (ambient.playing ? 'Pause ambience' : 'Play ambience') + '</button><button type="button" class="ghost-button" data-action="lab-reset">Reset</button></div></div>'
     + '</div>';
 }
 
@@ -1147,37 +1668,25 @@ function settingsView(win) {
   const tab = win.settingsTab || 'appearance';
   const themeNow = document.documentElement.dataset.theme || 'dark';
   if (tab === 'wifi') {
-    return headings('Wi-Fi & Studio Network', 'Connected channels and VRYKS sister properties.')
+    return '<h2>Wi-Fi & Studio Links</h2>'
       + '<div class="info-card" style="margin-bottom:12px"><div class="tp-row" style="padding:0"><div class="tp-row-left"><span class="' + (sysState.wifiOn ? 'tp-badge-on' : 'tp-badge-off') + '">' + symbol(sysState.wifiOn ? 'wifi' : 'wifi-off') + '</span><div><strong>Wi-Fi</strong><div class="tp-sub">' + (sysState.wifiOn ? 'Connected · ' + esc(sysState.wifiNetwork) : 'Wi-Fi is turned off') + '</div></div></div><button type="button" class="mac-switch" role="switch" aria-checked="' + sysState.wifiOn + '" data-sys="toggle-wifi" aria-label="Toggle Wi-Fi"></button></div></div>'
-      + '<div class="info-card"><h3 style="margin-top:0">Known Networks & Links</h3>' + sysState.knownLinks.map(l => '<button type="button" class="tp-row" ' + (l.route ? 'data-app="' + esc(l.route) + '"' : 'data-open-url="' + esc(l.href) + '"') + '><span class="tp-row-left"><i>' + symbol('wifi') + '</i><span><strong>' + esc(l.label) + '</strong><small style="display:block;color:var(--muted)">' + esc(l.sub) + '</small></span></span><i>' + symbol('next') + '</i></button>').join('') + '</div>';
+      + '<div class="info-card">' + sysState.knownLinks.map(l => '<button type="button" class="tp-row" data-app="' + esc(l.route) + '"><span class="tp-row-left"><i>' + symbol('wifi') + '</i><span><strong>' + esc(l.label) + '</strong><small style="display:block;color:var(--muted)">' + esc(l.sub) + '</small></span></span><i>' + symbol('next') + '</i></button>').join('') + '</div>';
   }
   if (tab === 'sound') {
-    return headings('Sound & Studio Ambience', 'Configure output level, audio device and background studio soundtrack.')
+    return '<h2>Sound & Studio Ambience</h2>'
       + '<div class="info-card" style="display:grid;gap:12px">'
         + '<div class="lab-head"><span>Output volume</span><span class="lab-readout">' + (sysState.muted ? 'Muted' : Math.round(sysState.volume * 100) + '%') + '</span></div>'
         + '<input type="range" class="lab-slider" data-sys-vol="1" min="0" max="1" step="0.02" value="' + (sysState.muted ? 0 : sysState.volume) + '">'
         + '<div class="lab-toggles"><button type="button" class="action-button" data-action="lab-audio">' + (ambient.playing ? 'Pause Studio Ambience' : 'Play Studio Ambience') + '</button><button type="button" class="ghost-button" data-sys="toggle-mute">' + (sysState.muted ? 'Unmute' : 'Mute') + '</button></div>'
-        + '<div style="border-top:1px solid var(--edge);padding-top:10px">' + ['VRYKS Studio Monitors', 'MacBook Pro Speakers', 'Studio Headphones'].map(d => '<button type="button" class="tp-row" data-sys-out="' + esc(d) + '"><span>' + esc(d) + '</span>' + (sysState.outputDevice === d ? '<i>' + symbol('check') + '</i>' : '') + '</button>').join('') + '</div>'
       + '</div>';
   }
   if (tab === 'battery') {
-    return headings('Battery & Energy', 'Power profile and VRYKS Creative Engine efficiency.')
-      + '<div class="info-card" style="display:grid;gap:10px">'
-        + '<div class="lab-head"><span>Charge level</span><span class="lab-readout">' + sysState.batteryPct + '%</span></div>'
-        + '<p style="margin:0;font-size:13.5px">Power Source: <strong>' + esc(sysState.powerSource) + '</strong></p>'
-        + '<div class="tp-row" style="padding:4px 0"><span>Low Power Mode</span><button type="button" class="mac-switch" role="switch" aria-checked="' + sysState.lowPower + '" data-sys="toggle-lowpower" aria-label="Toggle Low Power Mode"></button></div>'
-      + '</div>';
+    return '<h2>Battery & Energy</h2><div class="info-card"><div class="lab-head"><span>Charge level</span><span class="lab-readout">' + sysState.batteryPct + '%</span></div><p style="margin:8px 0 0">Power Source: <strong>' + esc(sysState.powerSource) + '</strong></p></div>';
   }
   if (tab === 'about') {
-    return headings('About VRYKS Marketing', 'Design · Technology · Marketing · Production. One studio.')
-      + '<div class="info-card">'
-        + '<p style="margin-bottom:10px"><strong>VRYKS Marketing</strong> — Est. India. Operating globally from Kolkata (' + esc(getKolkataTime()) + ' IST).</p>'
-        + '<p style="margin-bottom:0">Whole studio: <a href="https://' + esc(SITE_META.studioDomain) + '" target="_blank" rel="noopener noreferrer">' + esc(SITE_META.studioDomain) + '</a> · VRYKS Copy: <a href="https://' + esc(SITE_META.copyDomain) + '" target="_blank" rel="noopener noreferrer">' + esc(SITE_META.copyDomain) + '</a> · Email: <a href="mailto:' + esc(SITE_META.email) + '">' + esc(SITE_META.email) + '</a></p>'
-      + '</div>';
+    return '<h2>About VRYKS Marketing</h2><div class="info-card"><p>Est. India. Operating globally from Kolkata (' + esc(getKolkataTime()) + ' IST).</p><p style="margin:0"><a href="https://' + esc(SITE_META.studioDomain) + '" target="_blank" rel="noopener noreferrer">' + esc(SITE_META.studioDomain) + '</a> · <a href="https://' + esc(SITE_META.copyDomain) + '" target="_blank" rel="noopener noreferrer">' + esc(SITE_META.copyDomain) + '</a> · <a href="mailto:' + esc(SITE_META.email) + '">' + esc(SITE_META.email) + '</a></p></div>';
   }
-  return headings('Appearance', 'Choose how the studio desktop looks and feels on this device.')
-    + '<div class="settings-list" style="margin-bottom:16px">' + ['dark', 'light'].map(v => '<button type="button" class="settings-option" data-theme-choice="' + v + '" aria-pressed="' + (v === themeNow) + '"><div class="theme-preview ' + v + '"></div>' + v[0].toUpperCase() + v.slice(1) + '</button>').join('') + '</div>'
-    + '<div class="info-card"><div class="lab-head"><span>Glass & Blur Controls</span>' + ctaBtn('lab', 'Open Glass Lab') + '</div></div>';
+  return '<h2>Appearance</h2><div class="settings-list" style="margin-bottom:16px">' + ['dark', 'light'].map(v => '<button type="button" class="settings-option" data-theme-choice="' + v + '" aria-pressed="' + (v === themeNow) + '"><div class="theme-preview ' + v + '"></div>' + v[0].toUpperCase() + v.slice(1) + '</button>').join('') + '</div>';
 }
 
 function renderSidebar(win) {
@@ -1186,23 +1695,37 @@ function renderSidebar(win) {
   if (win.app === 'finder') {
     const items = [
       { id: 'finder/folder:desktop',  label: 'Desktop',       icon: 'desktop' },
-      { id: 'finder/folder:work',     label: 'Work & Cases',  icon: 'chart' },
+      { id: 'finder/folder:work',     label: 'Work & Cases',  icon: 'folder-line' },
       { id: 'finder/folder:services', label: 'Nine Services', icon: 'grid' },
       { id: 'finder/folder:docs',     label: 'Documents',     icon: 'notes' }
     ];
     sb.innerHTML = '<small>Favourites</small>' + items.map(it =>
       '<button type="button" data-win-nav="' + it.id + '" class="' + (win.route === it.id || (win.route === 'finder' && it.id === 'finder/folder:desktop') ? 'current' : '') + '"><i>' + symbol(it.icon) + '</i>' + esc(it.label) + '</button>'
-    ).join('') + '<small style="margin-top:12px">Apps</small>'
-      + '<button type="button" data-app="site/home"><i>' + symbol('globe') + '</i>VRYKS.marketing</button>'
-      + '<button type="button" data-app="notes"><i>' + symbol('notes') + '</i>Studio Notes</button>'
-      + '<button type="button" data-app="cpl"><i>' + symbol('calculator') + '</i>CPL Check</button>'
-      + '<button type="button" data-app="start"><i>' + symbol('mail') + '</i>Working Session</button>';
+    ).join('') + '<small style="margin-top:12px">Applications</small>'
+      + '<button type="button" data-app="site/home"><i>' + symbol('globe') + '</i>Safari</button>'
+      + '<button type="button" data-app="editor/how-we-work"><i>' + symbol('notes') + '</i>TextEdit</button>'
+      + '<button type="button" data-app="cpl"><i>' + symbol('calculator') + '</i>Calculator</button>'
+      + '<button type="button" data-app="start"><i>' + symbol('mail') + '</i>Mail</button>';
+  } else if (win.app === 'services') {
+    sb.innerHTML = '<small>Nine Services</small>' + SERVICES_DATA.map(s =>
+      '<button type="button" data-win-nav="services/' + esc(s.id) + '" class="' + (win.serviceId === s.id ? 'current' : '') + '"><span>' + esc(s.num + ' · ' + s.name) + '</span></button>'
+    ).join('');
+  } else if (win.app === 'about') {
+    const tabs = [
+      ['studio', 'VRYKS Studio', 'user'],
+      ['beliefs', 'What We Believe', 'sparkles'],
+      ['how-we-work', 'How We Work', 'briefcase'],
+      ['faq', 'FAQ (12)', 'help']
+    ];
+    sb.innerHTML = '<small>Directory</small>' + tabs.map(([id, label, ico]) =>
+      '<button type="button" data-win-nav="about/' + id + '" class="' + (win.aboutId === id ? 'current' : '') + '"><i>' + symbol(ico) + '</i>' + esc(label) + '</button>'
+    ).join('');
   } else if (win.app === 'notes') {
     sb.innerHTML = '<small>Brand Teardowns</small>' + STUDIO_NOTES_DATA.items.map(n =>
       '<button type="button" class="notes-list-btn ' + (win.noteId === n.id ? 'current' : '') + '" data-win-nav="notes/' + esc(n.id) + '"><strong>' + esc(n.brand) + '</strong><small>' + esc(n.series) + '</small></button>'
     ).join('')
     + '<small style="margin-top:12px">Studio Memos</small>'
-    + '<button type="button" class="notes-list-btn ' + (win.noteId === 'case-00' ? 'current' : '') + '" data-win-nav="notes/case-00"><strong>Case 00 Audit</strong><small>1 Dec 2026 · @vryks.studio</small></button>'
+    + '<button type="button" class="notes-list-btn ' + (win.noteId === 'case-00' ? 'current' : '') + '" data-win-nav="notes/case-00"><strong>Case 00 Audit</strong><small>1 Dec 2026</small></button>'
     + '<button type="button" class="notes-list-btn ' + (win.noteId === 'how-we-work' ? 'current' : '') + '" data-win-nav="notes/how-we-work"><strong>How We Work</strong><small>5 steps · 3 models</small></button>';
   } else if (win.app === 'settings') {
     const tabs = [
@@ -1227,10 +1750,11 @@ function renderTitlebarTools(win) {
       + '<button type="button" class="window-tool-btn ' + (win.viewMode === 'list' ? 'active' : '') + '" data-finder-view="list" title="List View" aria-label="List view"><i>' + symbol('list') + '</i></button>'
       + '<button type="button" class="window-tool-btn" data-action="search" title="Spotlight Search" aria-label="Search"><i>' + symbol('search') + '</i></button>';
   } else if (win.app === 'site') {
-    const sub = win.route.split('/')[1] || 'home';
     tools.innerHTML =
-      '<span class="url-pill">vryks.marketing/' + esc(sub) + '</span>'
-      + '<button type="button" class="window-tool-btn" data-action="search" title="Search studio" aria-label="Search studio"><i>' + symbol('search') + '</i></button>';
+      '<button type="button" class="window-tool-btn" data-safari-tab="studio" title="Open vryks.com tab" aria-label="Open vryks.com tab"><i>' + symbol('plus') + '</i></button>'
+      + '<button type="button" class="window-tool-btn" data-action="search" title="Spotlight Search" aria-label="Search"><i>' + symbol('search') + '</i></button>';
+  } else if (win.app === 'cpl') {
+    tools.innerHTML = '';
   } else {
     tools.innerHTML = '<button type="button" class="window-tool-btn" data-action="search" title="Search studio" aria-label="Search studio"><i>' + symbol('search') + '</i></button>';
   }
@@ -1241,19 +1765,19 @@ function renderWindow(win, focusInput = false) {
   const titleEl = win.el.querySelector('.win-title');
   const bodyEl = win.el.querySelector('.win-body');
 
-  let title = apps[app]?.label || 'VRYKS Marketing';
-  if (app === 'finder') {
-    if (key === 'folder:services') title = 'Finder — Nine Services';
-    else if (key === 'folder:work') title = 'Finder — Work & Cases';
-    else if (key === 'folder:docs') title = 'Finder — Documents';
-    else title = 'Finder — Desktop';
-  } else if (app === 'terminal') {
-    title = 'vryks-sh — -zsh — 84×26';
-  } else if (app === 'site') {
-    const sub = key || 'home';
-    title = 'VRYKS.marketing — ' + (sub === 'home' ? 'Home' : sub);
+  if (titleEl) {
+    let title = apps[app]?.label || 'VRYKS Marketing';
+    if (app === 'finder') {
+      if (key === 'folder:services') title = 'Finder — Nine Services';
+      else if (key === 'folder:work') title = 'Finder — Work & Cases';
+      else if (key === 'case') title = 'Finder — ' + (win.route.split('/')[2] || 'Case');
+      else if (key === 'folder:docs') title = 'Finder — Documents';
+      else title = 'Finder — Desktop';
+    } else if (app === 'terminal') {
+      title = 'vryks-sh — -zsh — 84×26';
+    }
+    titleEl.textContent = title;
   }
-  titleEl.textContent = title;
 
   renderSidebar(win);
   renderTitlebarTools(win);
@@ -1270,16 +1794,18 @@ function renderWindow(win, focusInput = false) {
     case 'work': html = workAppView(win); break;
     case 'services': html = servicesAppView(win); break;
     case 'notes': html = notesAppView(win); break;
-    case 'cpl': html = cplAppView(); break;
+    case 'editor': html = editorAppView(win); break;
+    case 'preview': html = previewAppView(win); break;
+    case 'cpl': html = cplAppView(win); break;
     case 'about': html = aboutAppView(win); break;
     case 'start': html = startAppView(win); break;
     case 'terminal': html = terminalView(); break;
     case 'lab': html = labView(); break;
     case 'settings': html = settingsView(win); break;
-    case 'help': html = headings('Desktop Guide', 'Explore VRYKS Marketing as a macOS studio desktop or open VRYKS.marketing for the full website.') + '<h3>Multi-window workspace</h3><p>Every window can be dragged, resized, minimized to the Dock, or zoomed. Press Space, click, or scroll on the lock screen to unlock.</p>'; break;
+    case 'help': html = '<h2>VRYKS Marketing</h2><p>Design · Technology · Marketing · Production. One studio.</p>'; break;
   }
   bodyEl.innerHTML = html;
-  bodyEl.scrollTop = 0;
+  if (app !== 'cpl') bodyEl.scrollTop = 0;
 
   if (app === 'terminal') {
     const out = bodyEl.querySelector('#term-output');
@@ -1293,32 +1819,21 @@ function renderWindow(win, focusInput = false) {
 /* Contextual Top Menu Bar */
 const appMenuDefs = {
   finder: [
-    { name: 'File', items: [['Open VRYKS.marketing', 'globe', 'app:site/home'], ['Book a Working Session', 'mail', 'app:start'], ['Get Free Brand Audit', 'sparkles', 'app:start/audit'], null, ['Close Window', 'desktop', 'win:close', '⌘W']] },
+    { name: 'File', items: [['Open Safari (VRYKS)', 'globe', 'app:site/home'], ['Work & Cases Folders', 'folder-line', 'app:finder/folder:work'], ['Book a Working Session', 'mail', 'app:start'], null, ['Close Window', 'desktop', 'win:close', '⌘W']] },
     { name: 'Edit', items: [['Copy Studio Email', 'copy', 'act:copy-email'], ['Spotlight Search...', 'search', 'act:search', '⌘K']] },
     { name: 'View', items: [['as Icons', 'grid', 'finder:grid'], ['as List', 'list', 'finder:list'], null, ['Toggle Dark / Light', 'sun', 'act:theme'], ['Toggle Full Screen', 'fullscreen', 'act:fullscreen']] },
-    { name: 'Go', items: [['Home', 'globe', 'app:site/home'], ['Work & Cases', 'chart', 'app:work'], ['Case 00 Audit', 'notes', 'app:site/case-00'], ['Nine Services', 'grid', 'app:services'], ['Studio Notes', 'book', 'app:notes'], ['How We Work', 'briefcase', 'app:site/how-we-work'], ['About & FAQ', 'user', 'app:about']] },
+    { name: 'Go', items: [['Home (Safari)', 'globe', 'app:site/home'], ['Work & Cases', 'folder-line', 'app:finder/folder:work'], ['Case 00 Audit.pdf', 'notes', 'app:preview/case-00'], ['How We Work.txt', 'notes', 'app:editor/how-we-work'], ['Calculator', 'calculator', 'app:cpl'], ['Contacts (About)', 'user', 'app:about']] },
     { name: 'Window', items: [['Minimize', 'desktop', 'win:minimize'], ['Zoom', 'desktop', 'win:zoom'], null, ['Close All Windows', 'desktop', 'act:close-all']] },
-    { name: 'Help', items: [['Studio FAQ (12)', 'help', 'app:about/faq'], ['Open Terminal CLI', 'terminal', 'app:terminal']] }
+    { name: 'Help', items: [['Studio FAQ.txt', 'help', 'app:editor/faq'], ['Open Terminal CLI', 'terminal', 'app:terminal']] }
   ],
   site: [
-    { name: 'Pages', items: [['Home', 'globe', 'app:site/home'], ['Work', 'chart', 'app:site/work'], ['Case 00 Audit', 'notes', 'app:site/case-00'], ['Studio Notes', 'book', 'app:site/notes'], ['Services', 'grid', 'app:site/services'], ['How We Work', 'briefcase', 'app:site/how-we-work'], ['About', 'user', 'app:site/about'], ['FAQ', 'help', 'app:site/faq'], ['Start / Book Session', 'mail', 'app:site/start']] },
-    { name: 'Tools', items: [['Cost-Per-Lead Check', 'calculator', 'app:cpl'], ['Free Brand Audit', 'sparkles', 'app:site/audit'], ['Test 404 Page', 'compass', 'app:site/404']] },
+    { name: 'Tabs', items: SAFARI_AGENCY_TABS.map(t => [t.title, 'globe', 'app:site/tab:' + t.id]) },
+    { name: 'Pages', items: [['Home', 'globe', 'app:site/home'], ['Work', 'folder-line', 'app:site/work'], ['Case 00', 'notes', 'app:site/case-00'], ['Services', 'grid', 'app:site/services'], ['Studio Notes', 'book', 'app:site/notes'], ['How We Work', 'briefcase', 'app:site/how-we-work'], ['About', 'user', 'app:site/about'], ['FAQ', 'help', 'app:site/faq'], ['Start', 'mail', 'app:site/start']] },
     { name: 'Window', items: [['Minimize', 'desktop', 'win:minimize'], ['Zoom', 'desktop', 'win:zoom'], ['Close Window', 'desktop', 'win:close']] }
   ],
-  work: [
-    { name: 'Cases', items: [['Case 00: Self Audit', 'notes', 'app:work/case-00'], ...CASES_LIST.map(c => [c.title, 'chart', 'app:work/' + c.id])] },
-    { name: 'Actions', items: [['Book a Working Session', 'mail', 'app:start'], ['Read Studio Notes', 'book', 'app:notes']] },
-    { name: 'Window', items: [['Minimize', 'desktop', 'win:minimize'], ['Zoom', 'desktop', 'win:zoom'], ['Close', 'desktop', 'win:close']] }
-  ],
-  services: [
-    { name: 'Services', items: SERVICES_DATA.map(s => [s.num + ' · ' + s.name, 'grid', 'app:services/' + s.id]) },
-    { name: 'Brief', items: [['Book a Working Session', 'mail', 'app:start'], ['Cost-Per-Lead Check', 'calculator', 'app:cpl']] },
-    { name: 'Window', items: [['Minimize', 'desktop', 'win:minimize'], ['Zoom', 'desktop', 'win:zoom'], ['Close', 'desktop', 'win:close']] }
-  ],
-  notes: [
-    { name: 'Teardowns', items: STUDIO_NOTES_DATA.items.map(n => [n.brand + ' — ' + n.series, 'notes', 'app:notes/' + n.id]) },
-    { name: 'Memos', items: [['Case 00 Audit', 'notes', 'app:notes/case-00'], ['How We Work', 'briefcase', 'app:notes/how-we-work']] },
-    { name: 'Window', items: [['Minimize', 'desktop', 'win:minimize'], ['Zoom', 'desktop', 'win:zoom'], ['Close', 'desktop', 'win:close']] }
+  cpl: [
+    { name: 'View', items: [['Basic', 'calculator', 'app:cpl/basic'], ['CPL Check (Cost / Enquiry)', 'calculator', 'app:cpl/cpl'], ['Engagement Models', 'briefcase', 'app:cpl/models']] },
+    { name: 'Window', items: [['Minimize', 'desktop', 'win:minimize'], ['Close Window', 'desktop', 'win:close']] }
   ]
 };
 
@@ -1337,7 +1852,7 @@ function runMenuCommand(cmd) {
   if (!cmd) return;
   const ctx = getContextApp();
   const [kind, val] = cmd.split(':');
-  if (kind === 'app') { openApp(val); return; }
+  if (kind === 'app') { openApp(cmd.slice(4)); return; }
   if (kind === 'act') { handleAction(val); return; }
   if (kind === 'theme') { setTheme(val); return; }
   if (kind === 'win') {
@@ -1350,9 +1865,7 @@ function runMenuCommand(cmd) {
     const w = windows.get('finder');
     if (w) { w.viewMode = val; renderWindow(w, false); }
     else { openApp('finder'); windows.get('finder').viewMode = val; renderWindow(windows.get('finder'), false); }
-    return;
   }
-  if (kind === 'term') { openApp('terminal'); runCommand(val); }
 }
 
 function openTopMenu(key, btn) {
@@ -1369,15 +1882,10 @@ function openTopMenu(key, btn) {
   if (key === 'apple') {
     items = [
       ['About VRYKS Marketing', 'sparkles', 'app:about'],
-      ['How We Work', 'briefcase', 'app:site/how-we-work'],
+      ['How We Work.txt', 'notes', 'app:editor/how-we-work'],
       null,
       ['System Settings...', 'controls', 'app:settings'],
-      ['Glass Lab...', 'lab', 'app:lab'],
-      ['Nine Services...', 'grid', 'app:services'],
-      null,
-      ['Case 00: Self Audit', 'notes', 'app:site/case-00'],
-      ['Book a Working Session', 'mail', 'app:start'],
-      ['Get Free Brand Audit', 'sparkles', 'app:start/audit'],
+      ['Calculator...', 'calculator', 'app:cpl'],
       null,
       ['Close All Windows', 'desktop', 'act:close-all'],
       ['Switch Appearance', 'sun', 'act:theme'],
@@ -1408,7 +1916,6 @@ function openTopMenu(key, btn) {
   pop.hidden = false;
   pop.style.left = Math.max(6, Math.min(r.left, innerWidth - pop.offsetWidth - 6)) + 'px';
   pop.style.top = (r.bottom + 4) + 'px';
-  if (!reduced.matches) pop.animate([{ opacity: 0, transform: 'translateY(-4px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 120, easing: ease });
 }
 
 function openContextMenu(x, y, target) {
@@ -1420,19 +1927,17 @@ function openContextMenu(x, y, target) {
   if (winApp) {
     const label = apps[winApp]?.label || winApp;
     options.push({ hdr: label });
-    options.push(['Open VRYKS.marketing', 'globe', 'app:site/home'], ['Book a Working Session', 'mail', 'app:start'], ['Spotlight Search...', 'search', 'act:search', '⌘K']);
+    options.push(['Open Safari', 'globe', 'app:site/home'], ['Open Mail', 'mail', 'app:start'], ['Spotlight Search...', 'search', 'act:search', '⌘K']);
     options.push(null, ['Minimize ' + label, 'desktop', 'win:minimize'], ['Zoom ' + label, 'desktop', 'win:zoom'], ['Close ' + label, 'desktop', 'win:close']);
   } else {
     options.push({ hdr: 'Desktop — VRYKS Marketing' });
     options.push(
-      ['Open VRYKS.marketing', 'globe', 'app:site/home'],
-      ['Work & Case Studies', 'chart', 'app:work'],
-      ['Nine Services', 'grid', 'app:services'],
-      ['Studio Notes', 'notes', 'app:notes'],
-      ['Cost-Per-Lead Check', 'calculator', 'app:cpl'],
-      ['Book a Working Session', 'mail', 'app:start'],
+      ['Open Safari (VRYKS)', 'globe', 'app:site/home'],
+      ['Work & Cases Folders', 'folder-line', 'app:finder/folder:work'],
+      ['Open TextEdit', 'notes', 'app:editor/how-we-work'],
+      ['Open Calculator', 'calculator', 'app:cpl'],
+      ['Compose Mail', 'mail', 'app:start'],
       null,
-      ['Spotlight Search...', 'search', 'act:search', '⌘K'],
       ['Switch Dark / Light Theme', 'sun', 'act:theme'],
       ['Next Wallpaper', 'wallpaper', 'act:cycle-wallpaper'],
       ['Toggle Full Screen', 'fullscreen', 'act:fullscreen']
@@ -1460,7 +1965,7 @@ function closeMenu(restore = false) {
   if (restore && menuTrigger?.isConnected) menuTrigger.focus({ preventScroll: true });
 }
 
-/* Tray Popovers: Repurposed Wi-Fi Network Links, Control Center, Sound, Battery, Calendar */
+/* Tray Popovers */
 function updateTrayIcons() {
   const wifiEl = $('#tray-wifi');
   if (wifiEl) {
@@ -1484,11 +1989,11 @@ function renderTrayContent(kind) {
       + (sysState.wifiOn
         ? '<div class="tp-section">'
             + '<div class="tp-sub" style="margin-bottom:6px;font-weight:600">Connected</div>'
-            + '<button type="button" class="tp-row" data-app="site/home" style="background:var(--selected)"><span class="tp-row-left"><span class="tp-badge-on">' + symbol('wifi') + '</span><span><strong>' + esc(sysState.wifiNetwork) + '</strong><small class="tp-sub" style="display:block">Kolkata · Studio open</small></span></span><i>' + symbol('lock') + '</i></button>'
+            + '<button type="button" class="tp-row" data-app="site/home" style="background:var(--selected)"><span class="tp-row-left"><span class="tp-badge-on">' + symbol('wifi') + '</span><span><strong>' + esc(sysState.wifiNetwork) + '</strong><small class="tp-sub" style="display:block">Kolkata · ' + esc(getKolkataTime()) + ' IST</small></span></span><i>' + symbol('lock') + '</i></button>'
           + '</div>'
           + '<div class="tp-section"><div class="tp-sub" style="margin-bottom:4px;font-weight:600">Known Networks</div>'
             + sysState.knownLinks.map(l =>
-              '<button type="button" class="tp-row" ' + (l.route ? 'data-app="' + esc(l.route) + '"' : 'data-open-url="' + esc(l.href) + '"') + '><span class="tp-row-left"><i>' + symbol('wifi') + '</i><span>' + esc(l.label) + '</span></span><small class="tp-sub">' + esc(l.sub) + '</small></button>'
+              '<button type="button" class="tp-row" data-app="' + esc(l.route) + '"><span class="tp-row-left"><i>' + symbol('wifi') + '</i><span>' + esc(l.label) + '</span></span><small class="tp-sub">' + esc(l.sub) + '</small></button>'
             ).join('')
           + '</div>'
         : '<div class="tp-section"><p style="margin:0;font-size:12.5px;color:var(--muted)">Turn on Wi-Fi to browse VRYKS Marketing links.</p></div>');
@@ -1537,7 +2042,7 @@ function renderTrayContent(kind) {
     const cells = [];
     for (let i = 0; i < firstDow; i++) cells.push('<div class="cal-cell muted"></div>');
     for (let d = 1; d <= daysInMonth; d++) cells.push('<div class="cal-cell ' + (isThisMonth && d === now.getDate() ? 'today' : '') + '">' + d + '</div>');
-    return '<div class="tp-head"><div><div class="tp-title">' + viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + '</div><div class="tp-sub">Kolkata · ' + esc(getKolkataTime()) + ' IST · Studio open</div></div><div style="display:flex;gap:4px"><button type="button" class="window-tool-btn" data-cal-step="-1" aria-label="Previous month"><i>' + symbol('back') + '</i></button><button type="button" class="window-tool-btn" data-cal-step="1" aria-label="Next month"><i>' + symbol('next') + '</i></button></div></div>'
+    return '<div class="tp-head"><div><div class="tp-title">' + viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + '</div><div class="tp-sub">Kolkata · ' + esc(getKolkataTime()) + ' IST</div></div><div style="display:flex;gap:4px"><button type="button" class="window-tool-btn" data-cal-step="-1" aria-label="Previous month"><i>' + symbol('back') + '</i></button><button type="button" class="window-tool-btn" data-cal-step="1" aria-label="Next month"><i>' + symbol('next') + '</i></button></div></div>'
       + '<div class="tp-section"><div class="cal-grid">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => '<div class="cal-dow">' + d + '</div>').join('') + cells.join('') + '</div></div>'
       + '<div class="tp-section">'
         + '<button type="button" class="tp-row" data-app="start"><span class="tp-row-left"><i>' + symbol('calendar') + '</i><span>Book a Working Session (45m)</span></span><small class="tp-sub">Open</small></button>'
@@ -1569,7 +2074,7 @@ function closeTray() {
   for (const b of document.querySelectorAll('.tray-btn, .tray-clock')) b.classList.remove('open');
 }
 
-/* Desktop Icons & Widgets */
+/* Desktop Icons (Clean macOS Desktop — No AI Widget Cards) */
 function renderDesktopSurface() {
   const iconsEl = $('#desktop-icons');
   iconsEl.innerHTML = desktopFolders.map(item =>
@@ -1608,33 +2113,6 @@ function renderDesktopSurface() {
     });
     el.addEventListener('pointercancel', () => { down = null; });
   }
-  renderDesktopWidgets();
-}
-
-function renderDesktopWidgets() {
-  const now = new Date();
-  const dayNum = String(now.getDate()).padStart(2, '0');
-  const dow = now.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
-  const mon = now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  $('#desktop-widgets').innerHTML =
-    '<div class="widget-card">'
-      + '<div class="widget-cal-head"><div><div class="widget-cal-dow">' + dow + '</div><div class="widget-cal-day">' + dayNum + '</div></div><div class="widget-cal-sub">' + mon + ' · ' + esc(getKolkataTime()) + ' IST</div></div>'
-      + '<div class="widget-events">'
-        + '<button type="button" class="widget-event" style="--evt-color:#38bdf8" data-app="site/home"><strong>Look like a film. Sell like a funnel.</strong><small>Open VRYKS.marketing homepage</small></button>'
-        + '<button type="button" class="widget-event" style="--evt-color:#a855f7" data-app="site/case-00"><strong>Case 00: We audited ourselves first.</strong><small>24 posts · 0 reels · 116 visits · 5 follows</small></button>'
-        + '<button type="button" class="widget-event" style="--evt-color:#34d399" data-app="start"><strong>Book a Working Session</strong><small>45 minutes · A VRYKS director on every first call</small></button>'
-      + '</div>'
-    + '</div>'
-    + '<div class="widget-card">'
-      + '<div class="widget-pulse-top"><span class="widget-pulse-brand"><img src="assets/v-mark.png" alt="">VRYKS Marketing</span><span class="widget-badge"><span class="user-dot"></span>Studio open</span></div>'
-      + '<p class="widget-pulse-copy">One studio. One plan. One number we answer for. Est. India. Operating globally.</p>'
-      + '<div class="widget-pills">'
-        + '<button type="button" class="widget-pill" data-app="work">Work</button>'
-        + '<button type="button" class="widget-pill" data-app="services">9 Services</button>'
-        + '<button type="button" class="widget-pill" data-app="notes">Studio Notes</button>'
-        + '<button type="button" class="widget-pill" data-app="cpl">CPL Check</button>'
-      + '</div>'
-    + '</div>';
 }
 
 /* Clock, Theme, Boot, Dock Magnification, Notch, Spotlight, Login */
@@ -1726,29 +2204,25 @@ notch.addEventListener('click', () => toggleNav(nav.inert));
 /* Spotlight Search */
 const searchable = [
   ...Object.entries(apps).map(([id, a]) => [id === 'site' ? 'site/home' : id, a.label, 'Application']),
-  ['site/home', 'Home — Your marketing looks busy. Your sales do not.', 'Website Page'],
-  ['site/work', 'Work — Work that had to sell', 'Website Page'],
-  ['site/case-00', 'Case 00 — We audited ourselves first', 'Instagram Audit'],
-  ['site/notes', 'Studio Notes — BARK, Docker, Cadbury, Spotify', 'Brand Teardowns'],
-  ['site/how-we-work', 'How We Work — Five steps and three engagement models', 'Process'],
-  ['site/about', 'About VRYKS — Three directors. Four pillars.', 'Studio'],
-  ['site/faq', 'FAQ — 12 questions founders ask us', 'FAQ'],
-  ['site/start', 'Book a Working Session — 45 minutes with a director', 'Start'],
-  ['site/audit', 'Get the free Brand Audit', 'Audit'],
+  ...SAFARI_AGENCY_TABS.map(t => ['site/tab:' + t.id, t.title, 'Safari Tab · ' + t.url]),
+  ['finder/folder:work', 'Work & Cases (Folders)', 'Finder Folder'],
+  ['preview/case-00', 'Case 00 Audit.pdf', 'Preview PDF'],
+  ['editor/how-we-work', 'How We Work.txt', 'TextEdit'],
+  ['editor/faq', 'Studio FAQ.txt', 'TextEdit'],
   ...SERVICES_DATA.map(s => ['services/' + s.id, s.num + ' · ' + s.name, s.shortDesc]),
-  ...CASES_LIST.map(c => ['work/' + c.id, c.title + ' — ' + c.keyNumber, c.oneLineResult]),
+  ...CASES_LIST.map(c => ['finder/case/' + c.id, c.title + ' (Folder)', c.oneLineResult]),
   ...STUDIO_NOTES_DATA.items.map(n => ['notes/' + n.id, n.brand + ': ' + n.headline, n.series])
 ];
 
 function results() {
   const query = $('#search-field').value.trim().toLowerCase();
   const found = searchable.filter(([, s, t]) => (s + ' ' + t).toLowerCase().includes(query));
-  $('#results').innerHTML = found.map(([r, s, t]) => '<button type="button" class="result" data-app="' + esc(r) + '">' + esc(s) + '<small>' + esc(t) + '</small></button>').join('') || '<p class="empty">No matching pages, services, or cases.</p>';
+  $('#results').innerHTML = found.map(([r, s, t]) => '<button type="button" class="result" data-app="' + esc(r) + '">' + esc(s) + '<small>' + esc(t) + '</small></button>').join('') || '<p class="empty">No matching apps, files, or cases.</p>';
 }
 function openSearch() { closeMenu(); closeTray(); toggleNav(false); searchTrigger = document.activeElement; searchLayer.hidden = false; $('#search-field').value = ''; results(); $('#search-field').focus(); }
 function closeSearch(focus = true) { if (searchLayer.hidden) return; searchLayer.hidden = true; if (focus && searchTrigger?.isConnected) searchTrigger.focus(); }
 
-/* macOS Lock Screen: Click, Spacebar, Scroll, or Return unlocks into Desktop */
+/* Lock Screen: Click, Spacebar, Scroll, or Return unlocks into Desktop */
 let sysAccount = 'studio';
 let pendingDeepRoute = '';
 let loginAnim = null;
@@ -1762,8 +2236,7 @@ function setSysAccount(kind) {
   for (const btn of document.querySelectorAll('[data-sys-account]')) btn.classList.toggle('active', btn.dataset.sysAccount === kind);
   const inp = $('#login-input');
   $('#sys-login-name').textContent = isGuest ? 'Guest User' : ((saved && saved.account !== 'guest') ? saved.name : 'VRYKS Marketing');
-  $('#sys-login-sub').textContent = isGuest ? 'Guest Session · VRYKS Marketing' : 'Look like a film. Sell like a funnel.';
-  $('#sys-login-hint').textContent = isGuest ? 'Click anywhere, scroll, or press Space to enter as Guest' : 'Click anywhere, scroll, or press Space / Return to unlock desktop';
+  $('#sys-login-sub').textContent = isGuest ? 'Guest User' : 'Look like a film. Sell like a funnel.';
   if (inp) {
     if (!isGuest && saved && saved.account !== 'guest' && !inp.value) inp.value = saved.name;
     else if (isGuest) inp.value = '';
@@ -1832,7 +2305,6 @@ function updateUserUI() {
 
 function completeLogin(user) { setUser(user); updateUserUI(); closeLogin(true); }
 
-/* Lock Screen Scroll & Click Unlock */
 let wheelCooldown = false;
 loginLayer.addEventListener('wheel', () => {
   if (loginLayer.hidden || wheelCooldown) return;
@@ -1877,17 +2349,17 @@ function runCommand(raw) {
   if (low === 'clear') { termLogs.length = 0; const out = windows.get('terminal')?.el.querySelector('#term-output'); if (out) out.innerHTML = ''; return; }
   if (low === 'help') { appendTerm('Commands: help, home, work, case00, services, notes, how, about, faq, start, audit, cpl <spend> <enquiries>, kolkata, fullscreen, theme dark/light, music, 404, clear', 'term-dim'); return; }
   if (low === 'home') { openApp('site/home'); return; }
-  if (low === 'work') { openApp('work'); return; }
-  if (low === 'case00') { openApp('site/case-00'); return; }
+  if (low === 'work') { openApp('finder/folder:work'); return; }
+  if (low === 'case00') { openApp('preview/case-00'); return; }
   if (low === 'services') { SERVICES_DATA.forEach(s => appendTerm('  ' + s.num + ' · ' + s.name + ' — ' + s.shortDesc)); return; }
   if (low === 'notes') { STUDIO_NOTES_DATA.items.forEach(n => appendTerm('  [' + n.series + '] ' + n.brand + ': ' + n.stealThis)); return; }
-  if (low === 'how') { openApp('site/how-we-work'); return; }
+  if (low === 'how') { openApp('editor/how-we-work'); return; }
   if (low === 'about') { openApp('about'); return; }
-  if (low === 'faq') { openApp('about/faq'); return; }
+  if (low === 'faq') { openApp('editor/faq'); return; }
   if (low === 'start') { openApp('start'); return; }
   if (low === 'audit') { openApp('start/audit'); return; }
   if (low === '404') { openApp('site/404'); return; }
-  if (low === 'kolkata') { appendTerm('Kolkata · ' + getKolkataTime() + ' IST · Studio open (' + SITE_META.email + ')', 'term-accent'); return; }
+  if (low === 'kolkata') { appendTerm('Kolkata · ' + getKolkataTime() + ' IST (' + SITE_META.email + ')', 'term-accent'); return; }
   if (low === 'fullscreen') { toggleFullScreen(); return; }
   if (parts[0] === 'cpl') {
     const sp = Number(parts[1]), enq = Number(parts[2]);
@@ -1896,7 +2368,7 @@ function runCommand(raw) {
       cplState.zero = enq === 0; cplState.costPerLead = enq > 0 ? sp / enq : 0;
       appendTerm(enq === 0 ? HOME_COPY.cpl.zeroResult : 'Cost per enquiry: ' + Math.round(cplState.costPerLead).toLocaleString('en-IN'), 'term-accent');
       if (windows.has('cpl')) renderWindow(windows.get('cpl'), false);
-    } else { openApp('cpl'); }
+    } else { openApp('cpl/cpl'); }
     return;
   }
   if (low === 'theme dark' || low === 'theme light') { setTheme(parts[1]); appendTerm('Appearance switched to ' + parts[1] + '.', 'term-accent'); return; }
@@ -1910,6 +2382,7 @@ function handleAction(id) {
     case 'theme': setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); break;
     case 'fullscreen': toggleFullScreen(); break;
     case 'cycle-wallpaper': cycleWallpaper(); if (activeTray === 'control') trayPop.innerHTML = renderTrayContent('control'); break;
+    case 'toggle-calc-menu': calcState.menuOpen = !calcState.menuOpen; if (windows.has('cpl')) renderWindow(windows.get('cpl'), false); break;
     case 'search': openSearch(); break;
     case 'exit-search': closeSearch(); break;
     case 'login': openLogin(); break;
@@ -1926,8 +2399,8 @@ function handleAction(id) {
     case 'reset-start-form': startDraft.submitted = false; startDraft.error = ''; if (windows.has('start')) renderWindow(windows.get('start'), false); if (windows.has('site')) renderWindow(windows.get('site'), false); break;
     case 'lab-audio': ambient.toggle(); break;
     case 'lab-reset':
-      glassState.blur = 36; glassState.sheen = 1; sysState.wallpaperDim = 0;
-      storage.set('vryks-glass-blur', '36'); storage.set('vryks-acrylic-sheen', '1');
+      glassState.blur = 32; glassState.sheen = 0.3; sysState.wallpaperDim = 0;
+      storage.set('vryks-glass-blur', '32'); storage.set('vryks-acrylic-sheen', '0.3');
       applyGlass();
       if (windows.has('lab')) renderWindow(windows.get('lab'), false);
       break;
@@ -1986,7 +2459,7 @@ function renderNotch() {
       + '<div class="nudge-scrub"><span id="nudge-cur">' + ambient.fmt(ambient.current) + '</span><div class="nudge-scrub__bar" id="nudge-scrub" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="nudge-scrub__fill" id="nudge-fill"></div></div><span id="nudge-dur">' + ambient.fmt(ambient.duration) + '</span></div>'
     + '</div>'
     + '<div class="nudge-col">'
-      + '<div class="nudge-card"><div class="nudge-cal__head"><span>Kolkata · Studio open</span><span>' + esc(getKolkataTime()) + '</span></div><div class="nudge-cal__days">' + days + '</div></div>'
+      + '<div class="nudge-card"><div class="nudge-cal__head"><span>Kolkata</span><span>' + esc(getKolkataTime()) + '</span></div><div class="nudge-cal__days">' + days + '</div></div>'
       + '<button type="button" class="nudge-row" data-app="start"><span>45-minute Working Session</span><i class="nudge-arrow">' + ICONS.arrow + '</i></button>'
     + '</div>'
     + '<button type="button" class="nudge-pod" data-app="start/audit"><span class="nudge-pod__icon">' + ICONS.arrow + '</span><div><div class="nudge-pod__title">Free Brand Audit</div><div class="nudge-pod__sub">Written review · 24h</div></div></button>'
@@ -2050,9 +2523,7 @@ document.addEventListener('click', e => {
       else setSysAccount(kind);
       return;
     }
-    if (!e.target.closest('.sys-login-bar, .sys-login-box, .sys-login-footer')) {
-      unlockFromLockScreen();
-    }
+    if (!e.target.closest('.sys-login-bar, .sys-login-box, .sys-login-footer')) unlockFromLockScreen();
     return;
   }
 
@@ -2069,7 +2540,32 @@ document.addEventListener('click', e => {
   if (b?.dataset.tray) { openTray(b.dataset.tray, b); return; }
   if (b?.dataset.menuCmd) { runMenuCommand(b.dataset.menuCmd); return; }
 
-  if (b?.dataset.openUrl) { window.open(b.dataset.openUrl, '_blank', 'noopener,noreferrer'); closeTray(); return; }
+  if (b?.dataset.safariTab) { openApp('site/tab:' + b.dataset.safariTab); return; }
+  if (b?.dataset.safariAct) {
+    if (b.dataset.safariAct === 'sidebar') safariState.sidebarOpen = !safariState.sidebarOpen;
+    if (windows.has('site')) renderWindow(windows.get('site'), false);
+    return;
+  }
+
+  if (b?.dataset.calcMode) {
+    calcState.mode = b.dataset.calcMode;
+    calcState.menuOpen = false;
+    if (windows.has('cpl')) renderWindow(windows.get('cpl'), false);
+    return;
+  }
+  if (b?.dataset.calcKey) {
+    pressCalcKey(b.dataset.calcKey);
+    if (windows.has('cpl')) renderWindow(windows.get('cpl'), false);
+    return;
+  }
+
+  const edLine = e.target.closest('[data-ed-line]');
+  if (edLine) {
+    editorState.activeLine = Number(edLine.dataset.edLine);
+    const edWin = windows.get('editor');
+    if (edWin) for (const row of edWin.el.querySelectorAll('.editor-line')) row.classList.toggle('active', Number(row.dataset.edLine) === editorState.activeLine);
+    return;
+  }
 
   if (b?.dataset.winAct) {
     const app = b.closest('.app-window')?.dataset.windowApp;
@@ -2082,12 +2578,9 @@ document.addEventListener('click', e => {
     return;
   }
 
-  if (b?.dataset.siteNav) {
-    openApp('site/' + b.dataset.siteNav);
-    return;
-  }
-
+  if (b?.dataset.siteNav) { openApp('site/' + b.dataset.siteNav); return; }
   if (b?.dataset.winNav) {
+    if (b.dataset.workPick && windows.has('work')) windows.get('work').selectedWorkCase = b.dataset.workPick;
     openApp(b.dataset.winNav);
     return;
   }
@@ -2164,12 +2657,6 @@ document.addEventListener('click', e => {
     if (windows.has('settings')) renderWindow(windows.get('settings'), false);
     return;
   }
-  if (b?.dataset.sysOut) {
-    sysState.outputDevice = b.dataset.sysOut;
-    if (activeTray === 'sound') trayPop.innerHTML = renderTrayContent('sound');
-    if (windows.has('settings')) renderWindow(windows.get('settings'), false);
-    return;
-  }
   if (b?.dataset.calStep) {
     sysState.calOffset += Number(b.dataset.calStep);
     if (activeTray === 'calendar') trayPop.innerHTML = renderTrayContent('calendar');
@@ -2186,9 +2673,7 @@ document.addEventListener('change', e => {
     const win = winEl && windows.get(winEl.dataset.windowApp);
     if (win) renderWindow(win, false);
   }
-  if (e.target.closest('[data-start-form]')) {
-    startDraft[e.target.name] = e.target.value;
-  }
+  if (e.target.closest('[data-start-form]')) startDraft[e.target.name] = e.target.value;
 });
 
 document.addEventListener('input', e => {
@@ -2259,11 +2744,7 @@ document.addEventListener('submit', e => {
     return;
   }
 
-  if (e.target.id === 'login-form') {
-    e.preventDefault();
-    unlockFromLockScreen();
-    return;
-  }
+  if (e.target.id === 'login-form') { e.preventDefault(); unlockFromLockScreen(); return; }
 
   if (e.target.id === 'term-form') {
     e.preventDefault();
@@ -2275,20 +2756,11 @@ document.addEventListener('submit', e => {
 document.addEventListener('keydown', e => {
   finishBoot();
   if (!loginLayer.hidden) {
-    if (loginLayer.classList.contains('sleeping')) {
-      loginLayer.classList.remove('sleeping');
-      return;
-    }
+    if (loginLayer.classList.contains('sleeping')) { loginLayer.classList.remove('sleeping'); return; }
     if (e.key === ' ' && (document.activeElement !== $('#login-input') || !$('#login-input')?.value)) {
-      e.preventDefault();
-      unlockFromLockScreen();
-      return;
+      e.preventDefault(); unlockFromLockScreen(); return;
     }
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      unlockFromLockScreen();
-      return;
-    }
+    if (e.key === 'Enter') { e.preventDefault(); unlockFromLockScreen(); return; }
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { if (!loginLayer.hidden) return; e.preventDefault(); if (searchLayer.hidden) openSearch(); else closeSearch(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'w') { const f = getFocusedApp(); if (f && loginLayer.hidden) { e.preventDefault(); closeWindow(f); return; } }
@@ -2343,12 +2815,12 @@ function init() {
   renderDesktopSurface();
   renderNotch();
 
-  const mainApps = Object.entries(apps).filter(([, a]) => !a.utility);
-  const utilApps = Object.entries(apps).filter(([, a]) => a.utility);
+  const dockAppIds = ['site', 'finder', 'work', 'services', 'notes', 'editor', 'cpl', 'about', 'terminal', 'lab'];
+  const utilAppIds = ['start', 'settings'];
   dock.innerHTML =
-    mainApps.map(([id, a]) => '<button type="button" data-app="' + id + '" aria-label="' + esc(a.label) + '"><i class="dock-art">' + artwork(a.art) + '</i><span class="dock-tip">' + esc(a.label) + '</span></button>').join('')
+    dockAppIds.map(id => { const a = apps[id]; return '<button type="button" data-app="' + (id === 'site' ? 'site/home' : id) + '" aria-label="' + esc(a.label) + '"><i class="dock-art">' + artwork(a.art) + '</i><span class="dock-tip">' + esc(a.label) + '</span></button>'; }).join('')
     + '<span class="dock-sep" aria-hidden="true"></span>'
-    + utilApps.map(([id, a]) => '<button type="button" data-app="' + id + '" aria-label="' + esc(a.label) + '"><i class="dock-art">' + artwork(a.art) + '</i><span class="dock-tip">' + esc(a.label) + '</span></button>').join('');
+    + utilAppIds.map(id => { const a = apps[id]; return '<button type="button" data-app="' + id + '" aria-label="' + esc(a.label) + '"><i class="dock-art">' + artwork(a.art) + '</i><span class="dock-tip">' + esc(a.label) + '</span></button>'; }).join('');
 
   renderMenuBar();
   updateUserUI();
