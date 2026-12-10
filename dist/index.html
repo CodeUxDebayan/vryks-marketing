@@ -6,9 +6,8 @@
   <meta name="theme-color" content="#0b0d14">
   <meta name="description" content="VRYKS Marketing builds the brand people remember and the funnel that makes them buy, then proves it with real numbers every month.">
   <title>Marketing Studio for Founders and Brands | VRYKS Marketing</title>
-  <link rel="icon" href="assets/v-mark.png">
-  <link rel="preload" as="image" href="assets/wallpaper-dark.jpg" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/wallpaper-light.jpg">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preload" as="image" href="assets/wallpapers/tahoe-dark.webp" fetchpriority="high">
   <link rel="stylesheet" href="desktop.css">
   <script>try{if(!sessionStorage.getItem('vryks-unlocked')){document.documentElement.classList.add('locked');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('starting')}document.documentElement.dataset.theme=localStorage.getItem('vryks-appearance')||'dark'}catch{}</script>
   <script defer src="icons.js"></script>
@@ -16,28 +15,29 @@
   <script defer src="desktop.js"></script>
 </head>
 <body>
-  <div class="boot" aria-hidden="true"><img src="assets/v-mark.png" alt=""><span class="boot-track"></span></div>
-  <img class="wallpaper wallpaper-dark" src="assets/wallpaper-dark.jpg" fetchpriority="high" alt="">
-  <img class="wallpaper wallpaper-light" src="assets/wallpaper-light.jpg" alt="">
+  <div class="boot" aria-hidden="true"><img src="assets/v-mark-256.webp" alt=""><span class="boot-track"></span></div>
+  <img class="wallpaper wallpaper-dark" src="assets/wallpapers/tahoe-dark.webp" fetchpriority="high" alt="">
+  <img class="wallpaper wallpaper-light" alt="">
+  <script>if(document.documentElement.dataset.theme==='light')document.querySelector('.wallpaper-light').src='assets/wallpapers/tahoe-light.webp'</script>
 
   <header class="menubar" aria-label="Desktop menu bar">
     <div class="menubar-left">
-      <button class="studio-button" id="apple-menu-btn" data-topmenu="apple" aria-label="VRYKS Studio Menu" aria-haspopup="menu" title="VRYKS Studio"><img src="assets/v-mark.png" alt=""></button>
+      <button class="studio-button" id="apple-menu-btn" data-topmenu="apple" aria-label="VRYKS Studio Menu" aria-haspopup="menu" title="VRYKS Studio"><img src="assets/v-mark-256.webp" alt=""></button>
       <nav class="app-menus" id="app-menus" aria-label="Active application menus"></nav>
     </div>
 
     <div class="notch-area">
-      <button class="notch" id="notch" aria-label="Open studio navigation" aria-expanded="false" aria-controls="studio-nav" title="Studio navigation"><span class="lens"></span><span class="notch-handle"></span><span class="notch-eq" aria-hidden="true"><span></span><span></span><span></span></span></button>
+      <svg class="notch-shape" id="notch-shape" width="600" height="640" viewBox="0 0 600 640" aria-hidden="true"><path d="M232 0A9 9 0 0 1 241 9V11A13 13 0 0 0 254 24H346A13 13 0 0 0 359 11V9A9 9 0 0 1 368 0Z"/></svg>
+      <button class="notch" id="notch" aria-label="Open studio navigation" aria-expanded="false" aria-controls="studio-nav"><span class="lens"></span><span class="notch-handle"></span><span class="notch-eq" aria-hidden="true"><span></span><span></span><span></span></span></button>
       <nav class="notch-nav" id="studio-nav" aria-label="Studio navigation" inert></nav>
     </div>
 
     <div class="tray" aria-label="System status">
-      <button class="tray-btn tray-battery" id="tray-battery" data-tray="battery" aria-label="Battery status" aria-haspopup="dialog" title="Battery"><span class="battery-pct" id="battery-pct">97%</span><i data-icon="battery"></i></button>
+      <button class="tray-btn tray-battery" id="tray-battery" data-tray="battery" aria-label="Battery status" aria-haspopup="dialog" title="Battery"><i data-icon="battery"></i></button>
       <button class="tray-btn" id="tray-wifi" data-tray="wifi" aria-label="Wi-Fi: VRYKS Marketing" aria-haspopup="dialog" title="Wi-Fi: VRYKS Marketing"><i data-icon="wifi"></i></button>
       <button class="tray-btn" id="tray-sound" data-tray="sound" aria-label="Sound" aria-haspopup="dialog" title="Sound"><i data-icon="volume"></i></button>
       <button class="tray-btn" data-action="search" aria-label="Spotlight Search" title="Spotlight Search"><i data-icon="search"></i></button>
       <button class="tray-btn" id="tray-control" data-tray="control" aria-label="Control Center" aria-haspopup="dialog" title="Control Center"><i data-icon="controls"></i></button>
-      <button class="user-pill" id="user-pill" data-action="login" aria-label="Switch user or lock screen" title="Switch User / Lock Screen"><i data-icon="user"></i><span>VRYKS</span></button>
       <button class="tray-clock" id="tray-calendar" data-tray="calendar" aria-label="Kolkata IST and Studio Schedule" aria-haspopup="dialog" title="Kolkata IST · Studio open"><span class="menubar-clock" id="menubar-clock"></span></button>
     </div>
   </header>
@@ -60,11 +60,7 @@
   </section></div>
 
   <div id="login-layer" class="login-layer" role="dialog" aria-modal="true" aria-labelledby="sys-login-name" hidden>
-    <div class="sys-login-bar">
-      <span class="sys-login-status"><i data-icon="wifi"></i><span>VRYKS Marketing</span></span>
-      <span class="sys-login-status"><span id="sys-login-bat">97%</span><i data-icon="battery"></i></span>
-      <button type="button" class="sys-login-theme" data-action="theme" aria-label="Switch appearance" title="Switch appearance"><i data-icon="sun"></i></button>
-    </div>
+    <div class="sys-login-bar" aria-hidden="true"><i data-icon="battery"></i><i data-icon="wifi"></i></div>
 
     <div class="sys-login-clock" aria-hidden="true">
       <div class="sys-login-date" id="sys-login-date"></div>
@@ -72,40 +68,23 @@
     </div>
 
     <section class="sys-login-box">
-      <div class="sys-avatar" id="sys-avatar">
-        <img src="assets/v-mark.png" alt="VRYKS Marketing">
-        <span class="sys-avatar-guest" aria-hidden="true"><i data-icon="user"></i></span>
-      </div>
+      <div class="sys-avatar"><img src="assets/v-mark-256.webp" alt=""></div>
       <h2 class="sys-login-name" id="sys-login-name">VRYKS Marketing</h2>
-      <p class="sys-login-sub" id="sys-login-sub">Look like a film. Sell like a funnel.</p>
+      <p class="sys-login-sub">Look like a film. Sell like a funnel.</p>
 
-      <form class="sys-login-form" id="login-form" novalidate>
+      <form class="sys-login-form" id="login-form" novalidate onsubmit="return false">
         <div class="sys-pill-wrap">
-          <input id="login-input" name="identity" type="text" autocomplete="name" maxlength="64" placeholder="Enter Name" aria-label="User name or passcode">
-          <button type="submit" class="sys-unlock-btn" aria-label="Log in to desktop">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          <input id="login-input" name="identity" type="text" autocomplete="name" maxlength="64" placeholder="Your name (optional)" aria-label="Your name (optional)">
+          <button type="submit" class="sys-unlock-btn" aria-label="Enter the studio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
           </button>
         </div>
       </form>
     </section>
-
-    <div class="sys-login-footer">
-      <div class="sys-user-switch" role="group" aria-label="Select system user">
-        <button type="button" class="sys-user-opt active" data-sys-account="studio">
-          <span class="sys-user-opt__circle"><img src="assets/v-mark.png" alt=""></span>
-          <span>VRYKS Studio</span>
-        </button>
-        <button type="button" class="sys-user-opt" data-sys-account="guest">
-          <span class="sys-user-opt__circle"><i data-icon="user"></i></span>
-          <span>Guest User</span>
-        </button>
-      </div>
-      <div class="sys-power-row">
-        <button type="button" class="sys-power-btn" data-action="sys-sleep"><span>Sleep</span></button>
-        <button type="button" class="sys-power-btn" data-action="sys-restart"><span>Restart</span></button>
-      </div>
-    </div>
   </div>
+
+  <script>/* paint the lock screen with the page, without waiting for the app scripts */
+  if(document.documentElement.classList.contains('locked')){const d=new Date();document.getElementById('sys-login-date').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',','');document.getElementById('sys-login-time').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0');document.getElementById('login-layer').hidden=false}</script>
 
   <div class="menu-pop" id="menu-pop" role="menu" aria-label="Menu" hidden></div>
 </body>

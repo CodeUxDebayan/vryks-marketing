@@ -30,7 +30,7 @@ const apps = {
   services: { label: 'Services',        icon: 'grid',        art: 'services',    size: [820, 540] },
   notes:    { label: 'Notes',           icon: 'notes',       art: 'notes',       size: [790, 520] },
   editor:   { label: 'TextEdit',        icon: 'notes',       art: 'editor',      size: [760, 520] },
-  preview:  { label: 'Preview',         icon: 'notes',       art: 'pdf',         size: [760, 560] },
+  preview:  { label: 'Preview',         icon: 'notes',       art: 'preview',     size: [760, 560] },
   cpl:      { label: 'Calculator',      icon: 'calculator',  art: 'estimator',   size: [336, 540] },
   about:    { label: 'Contacts',        icon: 'user',        art: 'about',       size: [760, 520] },
   terminal: { label: 'Terminal',        icon: 'terminal',    art: 'terminal',    size: [700, 450] },
@@ -70,8 +70,12 @@ const calcState = {
 const safariState = {
   activeTab: 'marketing', // 'marketing' | 'studio' | 'copy' | 'design' | 'tech' | 'production'
   marketingSub: 'home',
-  sidebarOpen: false
+  sidebarOpen: false,
+  overview: false,
+  tabs: SAFARI_AGENCY_TABS.map(t => t.id) // open tabs, in order
 };
+const NEW_TAB = { id: 'newtab', title: 'Start Page', url: '' };
+function findSafariTab(id) { return id === 'newtab' ? NEW_TAB : SAFARI_AGENCY_TABS.find(t => t.id === id); }
 const editorState = {
   activeLine: 1,
   showInfo: false
@@ -100,18 +104,18 @@ let termHistIdx = -1;
 /* Wallpapers & System State */
 const WALLPAPER_SETS = {
   dark: [
-    { id: 'obsidian', name: 'Dark Obsidian', src: 'assets/wallpaper-dark.jpg' },
-    { id: 'dark1',    name: 'Dark 1',        src: 'assets/wallpapers/dark1.webp' },
-    { id: 'dark2',    name: 'Dark 2',        src: 'assets/wallpapers/dark2.webp' },
-    { id: 'dark3',    name: 'Dark 3',        src: 'assets/wallpapers/dark3.webp' },
-    { id: 'dark4',    name: 'Dark 4',        src: 'assets/wallpapers/dark4.webp' }
+    { id: 'tahoe',        name: 'Tahoe',        src: 'assets/wallpapers/tahoe-dark.webp' },
+    { id: 'dusk-rock',    name: 'Dusk Rock',    src: 'assets/wallpapers/dusk-rock.webp' },
+    { id: 'violet-sky',   name: 'Violet Sky',   src: 'assets/wallpapers/violet-sky.webp' },
+    { id: 'valley-stars', name: 'Valley Stars', src: 'assets/wallpapers/valley-stars.webp' },
+    { id: 'blue-peaks',   name: 'Blue Peaks',   src: 'assets/wallpapers/blue-peaks.webp' }
   ],
   light: [
-    { id: 'studio',   name: 'Studio Light',  src: 'assets/wallpaper-light.jpg' },
-    { id: 'light1',   name: 'Light 1',       src: 'assets/wallpapers/light1.webp' },
-    { id: 'light2',   name: 'Light 2',       src: 'assets/wallpapers/light2.webp' },
-    { id: 'light3',   name: 'Light 3',       src: 'assets/wallpapers/light3.webp' },
-    { id: 'light4',   name: 'Light 4',       src: 'assets/wallpapers/light4.webp' }
+    { id: 'tahoe',           name: 'Tahoe',           src: 'assets/wallpapers/tahoe-light.webp' },
+    { id: 'tahoe-shore',     name: 'Tahoe Shore',     src: 'assets/wallpapers/tahoe-shore.webp' },
+    { id: 'still-lake',      name: 'Still Lake',      src: 'assets/wallpapers/still-lake.webp' },
+    { id: 'turquoise-lake',  name: 'Turquoise Lake',  src: 'assets/wallpapers/turquoise-lake.webp' },
+    { id: 'gold-reflection', name: 'Gold Reflection', src: 'assets/wallpapers/gold-reflection.webp' }
   ]
 };
 
@@ -132,8 +136,8 @@ const sysState = {
   powerSource: 'Battery',
   lowPower: false,
   wallpaperIdx: {
-    dark: Math.max(0, Number(storage.get('vryks-wp-dark')) || 0) % 5,
-    light: Math.max(0, Number(storage.get('vryks-wp-light')) || 0) % 5
+    dark: Math.max(0, Number(storage.get('vryks-wall-dark')) || 0) % WALLPAPER_SETS.dark.length,
+    light: Math.max(0, Number(storage.get('vryks-wall-light')) || 0) % WALLPAPER_SETS.light.length
   },
   wallpaperDim: 0,
   calOffset: 0
@@ -165,6 +169,7 @@ function getCurrentWallpaper(mode = getActiveMode()) {
 function applyWallpaperForMode(mode = getActiveMode()) {
   const wp = getCurrentWallpaper(mode);
   const img = mode === 'light' ? $('.wallpaper-light') : $('.wallpaper-dark');
+  document.documentElement.toggleAttribute('data-photo', wp.id !== 'tahoe');
   if (img && img.getAttribute('src') !== wp.src) {
     const pre = new Image();
     pre.onload = () => { img.src = wp.src; };
@@ -179,7 +184,7 @@ function resetWallpaperSlideshow() {
     const mode = getActiveMode();
     const list = WALLPAPER_SETS[mode];
     sysState.wallpaperIdx[mode] = ((sysState.wallpaperIdx[mode] || 0) + 1) % list.length;
-    storage.set('vryks-wp-' + mode, String(sysState.wallpaperIdx[mode]));
+    storage.set('vryks-wall-' + mode, String(sysState.wallpaperIdx[mode]));
     applyWallpaperForMode(mode);
     if (activeTray === 'control') trayPop.innerHTML = renderTrayContent('control');
   }, 60000);
@@ -189,7 +194,7 @@ function cycleWallpaper() {
   const mode = getActiveMode();
   const list = WALLPAPER_SETS[mode];
   sysState.wallpaperIdx[mode] = ((sysState.wallpaperIdx[mode] || 0) + 1) % list.length;
-  storage.set('vryks-wp-' + mode, String(sysState.wallpaperIdx[mode]));
+  storage.set('vryks-wall-' + mode, String(sysState.wallpaperIdx[mode]));
   applyWallpaperForMode(mode);
   resetWallpaperSlideshow();
 }
@@ -253,8 +258,9 @@ const ambient = {
     a.loop = true; a.volume = sysState.muted ? 0 : sysState.volume; a.preload = 'metadata';
     a.addEventListener('loadedmetadata', () => { if (isFinite(a.duration)) { this.duration = a.duration; updateNotchAudio(); } });
     a.addEventListener('timeupdate', () => { if (Math.floor(a.currentTime) !== Math.floor(this.current)) { this.current = a.currentTime; updateNotchAudio(); } });
-    a.addEventListener('play', () => { this.playing = true; notch.classList.add('playing'); updateNotchAudio(); });
-    a.addEventListener('pause', () => { this.playing = false; notch.classList.remove('playing'); updateNotchAudio(); });
+    const changed = on => { this.playing = on; notch.classList.toggle('playing', on); updateNotchAudio(); if (activeTray === 'control') trayPop.innerHTML = renderTrayContent('control'); };
+    a.addEventListener('play', () => changed(true));
+    a.addEventListener('pause', () => changed(false));
     return this.el = a;
   },
   applyVol() { if (this.el) this.el.volume = sysState.muted ? 0 : sysState.volume; },
@@ -322,7 +328,7 @@ function updateDocumentMeta(win) {
   if (win && win.app === 'site') {
     const sub = win.route.split('/')[1] || 'home';
     if (sub.startsWith('tab:')) {
-      const t = SAFARI_AGENCY_TABS.find(x => x.id === sub.slice(4));
+      const t = findSafariTab(sub.slice(4));
       meta = t ? { title: t.title, desc: t.body || PAGE_META.home.desc } : PAGE_META.home;
     } else if (sub.startsWith('case:') || CASES_LIST.some(x => x.id === sub)) {
       const cid = sub.startsWith('case:') ? sub.slice(5) : sub;
@@ -369,26 +375,33 @@ function createWindowEl(app) {
   const count = windows.size;
   const maxW = Math.max(320, innerWidth - 28);
   const maxH = Math.max(300, innerHeight - 134);
-  const w = Math.min(cfg.size[0], maxW);
+  let w = Math.min(cfg.size[0], maxW);
   const h = Math.min(cfg.size[1], maxH);
   const offsets = app === 'site' ? [[0, -10]] : [[-90, -24], [85, 18], [-20, 44], [120, -18], [-125, 28]];
   const [ox, oy] = offsets[count % offsets.length];
-  const left = Math.max(16, Math.min(Math.round((innerWidth - w) / 2 + ox), innerWidth - w - 16));
+  let left = Math.max(16, Math.min(Math.round((innerWidth - w) / 2 + ox), innerWidth - w - 16));
+  if (app === 'site' && innerWidth > 780) {
+    // Keep the desktop icons visible, narrowing the window if needed (but never below 720px).
+    const iconsStart = Math.min(innerWidth, ...[...document.querySelectorAll('.desktop-item')].map(i => i.offsetParent ? i.offsetParent.offsetLeft + i.offsetLeft : innerWidth)) - 12;
+    const room = iconsStart - 16;
+    if (room >= Math.min(w, 720)) { w = Math.min(w, room); left = Math.max(16, Math.min(left, iconsStart - w)); }
+  }
   const top = Math.max(44, Math.min(Math.round((innerHeight - h - 44) / 2 + oy), innerHeight - h - 86));
 
   const trafficHtml = '<div class="traffic"><button type="button" data-win-act="close" aria-label="Close ' + cfg.label + '">×</button><button type="button" data-win-act="minimize" aria-label="Minimize ' + cfg.label + '">−</button><button type="button" data-win-act="zoom" aria-label="Zoom ' + cfg.label + '">+</button></div>';
 
   if (app === 'site') {
     el.innerHTML =
-      '<div class="pane">'
+      '<aside class="window-rail safari-side" aria-label="Bookmarks" hidden><div class="safari-side__top"><button type="button" class="safari-side__toggle" data-safari-act="sidebar" aria-label="Hide sidebar" title="Hide sidebar"><i>' + symbol('sidebar') + '</i></button></div><nav class="safari-side__body"></nav></aside>'
+      + '<div class="pane">'
         + '<header class="titlebar safari-toolbar">'
           + trafficHtml
-          + '<button type="button" class="window-tool-btn" data-safari-act="sidebar" aria-label="Toggle bookmarks sidebar" title="Bookmarks"><i>' + symbol('sidebar') + '</i></button>'
+          + '<button type="button" class="safari-pill safari-sidebar-btn" data-safari-act="sidebar" aria-label="Show sidebar" title="Show sidebar"><i>' + symbol('sidebar') + '</i><i class="safari-chev">' + symbol('chevron-down') + '</i></button>'
           + '<div class="history-controls"><button type="button" data-win-act="back" aria-label="Back"><i>' + symbol('back') + '</i></button><button type="button" data-win-act="forward" aria-label="Forward"><i>' + symbol('next') + '</i></button></div>'
-          + '<div class="safari-address-wrap"><span class="safari-address" id="safari-address"></span><button type="button" class="safari-reload" data-safari-act="reload" aria-label="Reload page"><i>' + symbol('refresh') + '</i></button></div>'
+          + '<div class="safari-address-wrap"><i class="safari-page-icon" aria-hidden="true">' + symbol('page-menu') + '</i><button type="button" class="safari-address" id="safari-address" data-action="search" title="Search the studio"></button><button type="button" class="safari-reload" data-safari-act="reload" aria-label="Reload page" title="Reload page"><i>' + symbol('reload') + '</i></button></div>'
           + '<div class="titlebar-tools"></div>'
         + '</header>'
-        + '<div class="safari-tabbar" id="safari-tabbar" role="tablist" aria-label="Open agency tabs"></div>'
+        + '<div class="safari-tabbar" id="safari-tabbar" role="tablist" aria-label="Open tabs"></div>'
         + '<article class="win-body" tabindex="-1"></article>'
       + '</div>'
       + '<div class="win-resize" aria-hidden="true"></div>';
@@ -454,9 +467,10 @@ function openApp(rawRoute, { recordVisit = true, focusInput = true } = {}) {
   toggleNav(false); closeMenu(); closeTray(); closeSearch(false);
 
   if (app === 'site') {
+    safariState.overview = false;
     if (sub && sub.startsWith('tab:')) {
       const tid = sub.slice(4);
-      if (SAFARI_AGENCY_TABS.some(t => t.id === tid)) safariState.activeTab = tid;
+      if (findSafariTab(tid)) safariState.activeTab = tid;
     } else if (sub) {
       safariState.activeTab = 'marketing';
       safariState.marketingSub = sub;
@@ -938,7 +952,6 @@ function renderStartContent(inSite, initialMode) {
 function renderHomeContent() {
   const h = HOME_COPY;
   return '<div class="site-section hero-section">'
-      + '<div class="site-kicker">' + esc(h.hero.eyebrow) + '</div>'
       + '<h1 class="hero-title">' + esc(h.hero.headline) + '</h1>'
       + '<p class="lead-copy">' + esc(h.hero.subheadline) + '</p>'
       + '<div class="btn-row">'
@@ -1053,40 +1066,100 @@ function renderAgencyTabPage(tab) {
   + renderSiteFooter();
 }
 
-function siteAppView(win) {
-  const tabObj = SAFARI_AGENCY_TABS.find(t => t.id === safariState.activeTab) || SAFARI_AGENCY_TABS[0];
-  const sub = safariState.marketingSub || 'home';
+const SAFARI_FAVICONS = { studio: ['V', '#17181d'], copy: ['C', '#e8590c'], design: ['D', '#7048e8'], tech: ['T', '#1c7ed6'], production: ['F', '#d9363e'] };
+function safariFavicon(id) {
+  if (id === 'marketing') return '<img class="safari-fav" src="assets/v-mark-256.webp" alt="">';
+  if (id === 'newtab') return '<i class="safari-fav safari-fav--glyph" aria-hidden="true">' + symbol('compass') + '</i>';
+  const [letter, colour] = SAFARI_FAVICONS[id] || ['V', '#17181d'];
+  return '<span class="safari-fav" style="background:' + colour + '" aria-hidden="true">' + letter + '</span>';
+}
+const safariTabName = t => t.title.split(' — ')[0];
+const SAFARI_PAGES = [['home', 'Home'], ['work', 'Work'], ['case-00', 'Case 00 Audit'], ['services', 'Services'], ['notes', 'Studio Notes'], ['how-we-work', 'How We Work'], ['about', 'About'], ['faq', 'FAQ'], ['start', 'Book a Working Session']];
+
+function renderSafariChrome(win, tabObj, sub) {
+  if (!safariState.tabs.includes(tabObj.id)) safariState.tabs.push(tabObj.id);
 
   const tabBarEl = win.el.querySelector('#safari-tabbar');
-  if (tabBarEl) {
-    tabBarEl.innerHTML = SAFARI_AGENCY_TABS.map(t =>
-      '<button type="button" role="tab" class="safari-tab ' + (t.id === tabObj.id ? 'active' : '') + '" data-safari-tab="' + esc(t.id) + '" aria-selected="' + (t.id === tabObj.id) + '">'
-        + '<span class="safari-tab__dot"></span>'
-        + '<span>' + esc(t.title) + '</span>'
-      + '</button>'
-    ).join('');
-  }
+  const closable = safariState.tabs.length > 1;
+  tabBarEl.innerHTML = safariState.tabs.map(id => {
+    const t = findSafariTab(id), on = id === tabObj.id;
+    return '<div class="safari-tab' + (on ? ' active' : '') + '" role="presentation">'
+      + (closable ? '<button type="button" class="safari-tab__close" data-safari-close="' + esc(id) + '" aria-label="Close tab: ' + esc(safariTabName(t)) + '"><i>' + symbol('close') + '</i></button>' : '')
+      + '<button type="button" role="tab" class="safari-tab__main" data-safari-tab="' + esc(id) + '" aria-selected="' + on + '" title="' + esc(t.title) + '">' + safariFavicon(id) + '<span>' + esc(safariTabName(t)) + '</span></button>'
+    + '</div>';
+  }).join('');
+  const current = tabBarEl.querySelector('.safari-tab.active');
+  if (current && (current.offsetLeft < tabBarEl.scrollLeft || current.offsetLeft + current.offsetWidth > tabBarEl.scrollLeft + tabBarEl.clientWidth)) tabBarEl.scrollLeft = current.offsetLeft - 8;
 
   const addrEl = win.el.querySelector('#safari-address');
-  if (addrEl) {
-    addrEl.textContent = tabObj.id === 'marketing'
-      ? 'vryks.marketing/' + sub
-      : tabObj.url;
-  }
+  addrEl.textContent = tabObj.id === 'newtab' ? 'Search or enter website name' : tabObj.url.split('/')[0];
+  addrEl.classList.toggle('is-empty', tabObj.id === 'newtab');
 
-  const sidebarHtml = safariState.sidebarOpen
-    ? '<aside class="safari-bookmarks"><strong>Bookmarks</strong>'
-      + '<small>VRYKS Marketing</small>'
-      + ['home', 'work', 'case-00', 'services', 'notes', 'how-we-work', 'about', 'faq', 'start'].map(p =>
-          '<button type="button" data-site-nav="' + p + '">' + esc(p) + '</button>'
-        ).join('')
-      + '<small>Agency Sites</small>'
-      + SAFARI_AGENCY_TABS.map(t => '<button type="button" data-safari-tab="' + esc(t.id) + '">' + esc(t.url) + '</button>').join('')
-    + '</aside>'
-    : '';
+  // Sidebar: full height, and the window buttons move into it, as in Safari
+  const open = safariState.sidebarOpen && innerWidth > 650;
+  const side = win.el.querySelector('.safari-side');
+  side.hidden = !open;
+  win.el.classList.toggle('has-rail', open);
+  const traffic = win.el.querySelector('.traffic');
+  const host = win.el.querySelector(open ? '.safari-side__top' : '.safari-toolbar');
+  if (traffic.parentElement !== host) host.prepend(traffic);
+  const row = (attr, icon, label, on) => '<button type="button" ' + attr + (on ? ' class="current"' : '') + '>' + icon + '<span>' + esc(label) + '</span></button>';
+  side.querySelector('.safari-side__body').innerHTML = !open ? '' :
+    '<strong>Bookmarks</strong><small>VRYKS Marketing</small>'
+    + SAFARI_PAGES.map(([id, label]) => row('data-site-nav="' + id + '"', safariFavicon('marketing'), label, tabObj.id === 'marketing' && sub === id)).join('')
+    + '<small>Agency Sites</small>'
+    + SAFARI_AGENCY_TABS.map(t => row('data-safari-tab="' + esc(t.id) + '"', safariFavicon(t.id), safariTabName(t), false)).join('');
+}
+
+function renderSafariOverview(activeId) {
+  const closable = safariState.tabs.length > 1;
+  return '<div class="safari-overview">' + safariState.tabs.map(id => {
+    const t = findSafariTab(id);
+    return '<div class="safari-card' + (id === activeId ? ' current' : '') + '">'
+      + '<button type="button" class="safari-card__open" data-safari-tab="' + esc(id) + '"><span class="safari-card__thumb">' + safariFavicon(id) + '</span><span class="safari-card__title">' + esc(safariTabName(t)) + '</span></button>'
+      + (closable ? '<button type="button" class="safari-card__close" data-safari-close="' + esc(id) + '" aria-label="Close tab: ' + esc(safariTabName(t)) + '"><i>' + symbol('close') + '</i></button>' : '')
+    + '</div>';
+  }).join('') + '</div>';
+}
+
+function renderSafariStartPage() {
+  return '<div class="safari-start"><h2>Favourites</h2><div class="safari-favs">'
+    + SAFARI_AGENCY_TABS.map(t => '<button type="button" data-safari-fav="' + esc(t.id) + '">' + safariFavicon(t.id) + '<span>' + esc(safariTabName(t)) + '</span></button>').join('')
+  + '</div></div>';
+}
+
+function closeSafariTab(id) {
+  const i = safariState.tabs.indexOf(id);
+  if (i < 0 || safariState.tabs.length < 2) return;
+  const overview = safariState.overview;
+  safariState.tabs.splice(i, 1);
+  if (safariState.activeTab === id) openApp('site/tab:' + safariState.tabs[Math.min(i, safariState.tabs.length - 1)]);
+  safariState.overview = overview;
+  if (windows.has('site')) renderWindow(windows.get('site'), false);
+}
+
+async function shareSafariPage(button) {
+  const url = location.href;
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: document.title, url }); return; }
+    await navigator.clipboard.writeText(url);
+    button.innerHTML = '<i>' + symbol('check') + '</i>';
+    button.title = 'Link copied';
+    button.setAttribute('aria-label', 'Link copied');
+    setTimeout(() => { button.innerHTML = '<i>' + symbol('share') + '</i>'; button.title = 'Copy link'; button.setAttribute('aria-label', 'Share'); }, 1600);
+  } catch {}
+}
+
+function siteAppView(win) {
+  const tabObj = findSafariTab(safariState.activeTab) || SAFARI_AGENCY_TABS[0];
+  const sub = safariState.marketingSub || 'home';
+  renderSafariChrome(win, tabObj, sub);
+
+  if (safariState.overview) return '<div class="safari-layout">' + renderSafariOverview(tabObj.id) + '</div>';
+  if (tabObj.id === 'newtab') return '<div class="safari-layout">' + renderSafariStartPage() + '</div>';
 
   if (tabObj.id !== 'marketing') {
-    return '<div class="safari-layout">' + sidebarHtml + '<div class="site-shell">' + renderAgencyTabPage(tabObj) + '</div></div>';
+    return '<div class="safari-layout"><div class="site-shell">' + renderAgencyTabPage(tabObj) + '</div></div>';
   }
 
   let pageHtml = '';
@@ -1108,10 +1181,9 @@ function siteAppView(win) {
   else pageHtml = render404Html();
 
   return '<div class="safari-layout">'
-    + sidebarHtml
     + '<div class="site-shell">'
       + '<div class="site-nav">'
-        + '<button type="button" class="site-brand" data-site-nav="home"><img src="assets/v-mark.png" alt=""><span>VRYKS Marketing</span></button>'
+        + '<button type="button" class="site-brand" data-site-nav="home"><img src="assets/v-mark-256.webp" alt=""><span>VRYKS Marketing</span></button>'
         + '<div class="site-nav__links">'
           + SITE_META.nav.map(n => '<button type="button" data-site-nav="' + esc(n.id) + '" class="' + (sub === n.id ? 'active' : '') + '">' + esc(n.label) + '</button>').join('')
         + '</div>'
@@ -1601,7 +1673,7 @@ function notesAppView(win) {
   if (activeKey === 'how-we-work') return '<div style="border-top:3px solid #facc15;padding-top:12px">' + renderHowWeWorkContent(false) + '</div>';
   const note = STUDIO_NOTES_DATA.items.find(n => n.id === activeKey) || STUDIO_NOTES_DATA.items[0];
   return '<div style="border-top:3px solid #facc15;padding-top:12px">'
-    + '<img class="note-mark" src="assets/v-mark.png" alt="VRYKS mark">'
+    + '<img class="note-mark" src="assets/v-mark-256.webp" alt="VRYKS mark">'
     + '<div class="site-kicker" style="color:#eab308">' + esc(note.brand + ' · ' + note.series) + '</div>'
     + '<h2>' + esc(note.headline) + '</h2>'
     + '<p>' + esc(note.body) + '</p>'
@@ -1783,9 +1855,11 @@ function renderTitlebarTools(win) {
       + '<button type="button" class="window-tool-btn ' + (win.viewMode === 'list' ? 'active' : '') + '" data-finder-view="list" title="List View" aria-label="List view"><i>' + symbol('list') + '</i></button>'
       + '<button type="button" class="window-tool-btn" data-action="search" title="Spotlight Search" aria-label="Search"><i>' + symbol('search') + '</i></button>';
   } else if (win.app === 'site') {
-    tools.innerHTML =
-      '<button type="button" class="window-tool-btn" data-safari-tab="studio" title="Open vryks.com tab" aria-label="Open vryks.com tab"><i>' + symbol('plus') + '</i></button>'
-      + '<button type="button" class="window-tool-btn" data-action="search" title="Spotlight Search" aria-label="Search"><i>' + symbol('search') + '</i></button>';
+    tools.innerHTML = '<div class="safari-actions">'
+      + '<button type="button" data-safari-act="share" title="Copy link" aria-label="Share"><i>' + symbol('share') + '</i></button>'
+      + '<button type="button" data-safari-act="newtab" title="New tab" aria-label="New tab"><i>' + symbol('plus') + '</i></button>'
+      + '<button type="button" data-safari-act="overview" title="Show all tabs" aria-label="Show all tabs" aria-pressed="' + safariState.overview + '"><i>' + symbol('tabs') + '</i></button>'
+    + '</div>';
   } else if (win.app === 'cpl') {
     tools.innerHTML = '';
   } else {
@@ -2010,10 +2084,6 @@ function updateTrayIcons() {
     const ico = (sysState.muted || sysState.volume === 0) ? 'volume-mute' : sysState.volume < 0.45 ? 'volume-low' : 'volume';
     sndEl.innerHTML = '<i>' + symbol(ico) + '</i>';
   }
-  const pctEl = $('#battery-pct');
-  if (pctEl) pctEl.textContent = sysState.batteryPct + '%';
-  const lockBat = $('#sys-login-bat');
-  if (lockBat) lockBat.textContent = sysState.batteryPct + '%';
 }
 
 function renderTrayContent(kind) {
@@ -2051,18 +2121,21 @@ function renderTrayContent(kind) {
   if (kind === 'control') {
     const themeNow = document.documentElement.dataset.theme || 'dark';
     const isFull = !!document.fullscreenElement;
-    const wpName = getCurrentWallpaper(themeNow).name;
-    return '<div class="cc-layout">'
-        + '<div class="cc-card cc-stack">'
-          + '<button type="button" class="cc-tile-flat" data-sys="toggle-wifi"><span class="' + (sysState.wifiOn ? 'tp-badge-on' : 'tp-badge-off') + '">' + symbol('wifi') + '</span><span><strong>Wi-Fi</strong><small>' + (sysState.wifiOn ? 'Connected' : 'Off') + '</small></span></button>'
-          + '<button type="button" class="cc-tile-flat" data-action="theme"><span class="' + (themeNow === 'dark' ? 'tp-badge-on' : 'tp-badge-off') + '">' + symbol('moon') + '</span><span><strong>Dark Mode</strong><small>' + (themeNow === 'dark' ? 'On' : 'Off') + '</small></span></button>'
-        + '</div>'
-        + '<div class="cc-right-col">'
-          + '<button type="button" class="cc-card cc-tile-flat" data-action="fullscreen"><span class="' + (isFull ? 'tp-badge-on' : 'tp-badge-off') + '">' + symbol('fullscreen') + '</span><span><strong>Full Screen</strong><small>' + (isFull ? 'On' : 'Off') + '</small></span></button>'
-          + '<button type="button" class="cc-card cc-tile-flat" data-action="cycle-wallpaper"><span class="tp-badge-off">' + symbol('wallpaper') + '</span><span><strong>Wallpaper</strong><small>' + esc(wpName) + '</small></span></button>'
-        + '</div>'
-      + '</div>'
-      + '<div class="tp-section" style="margin-top:8px"><div class="lab-head" style="margin-bottom:6px"><span>Display</span><span class="lab-readout">' + Math.round((1 - sysState.wallpaperDim * 1.4) * 100) + '%</span></div><input type="range" class="lab-slider" data-sys-dim="1" min="0" max="0.45" step="0.03" value="' + sysState.wallpaperDim + '"></div>';
+    const bright = Math.round((1 - sysState.wallpaperDim / .45) * 100);
+    const vol = Math.round((sysState.muted ? 0 : sysState.volume) * 100);
+    const round = (attrs, icon, label) => '<button type="button" class="cc-mod cc-round" ' + attrs + ' aria-label="' + label + '" title="' + label + '"><i>' + symbol(icon) + '</i></button>';
+    return '<div class="cc">'
+        + '<button type="button" class="cc-mod cc-wifi" data-sys="toggle-wifi" aria-pressed="' + sysState.wifiOn + '"><span class="cc-dot"><i>' + symbol(sysState.wifiOn ? 'wifi' : 'wifi-off') + '</i></span><span><strong>Wi-Fi</strong><small>' + (sysState.wifiOn ? esc(sysState.wifiNetwork) : 'Off') + '</small></span></button>'
+        + '<div class="cc-mod cc-media"><img src="assets/notch-cover.webp" alt=""><button type="button" class="cc-play" data-action="lab-audio" aria-label="' + (ambient.playing ? 'Pause' : 'Play') + ' studio track">' + (ambient.playing ? ICONS.pause : ICONS.play) + '</button><div class="cc-media__meta"><strong>Studio Track</strong><small>' + (ambient.playing ? 'Playing' : 'Paused') + '</small></div></div>'
+        + round('data-action="theme" aria-pressed="' + (themeNow === 'dark') + '"', 'moon', 'Dark Mode')
+        + round('data-action="fullscreen" aria-pressed="' + isFull + '"', 'fullscreen', 'Full Screen')
+        + '<label class="cc-mod cc-slider"><strong>Display</strong><span class="cc-row"><i>' + symbol('sun') + '</i><input type="range" class="cc-range" dir="rtl" data-sys-dim="1" min="0" max="0.45" step="0.03" value="' + sysState.wallpaperDim + '" style="--p:' + bright + '%" aria-label="Display brightness"></span></label>'
+        + '<label class="cc-mod cc-slider"><strong>Sound</strong><span class="cc-row"><i>' + symbol('volume') + '</i><input type="range" class="cc-range" data-sys-vol="1" min="0" max="1" step="0.02" value="' + (vol / 100) + '" style="--p:' + vol + '%" aria-label="Volume"></span></label>'
+        + round('data-action="cycle-wallpaper"', 'wallpaper', 'Next wallpaper')
+        + round('data-app="cpl"', 'calculator', 'Calculator')
+        + round('data-action="search"', 'search', 'Search')
+        + round('data-action="login"', 'lock', 'Lock Screen')
+      + '</div>';
   }
 
   if (kind === 'calendar') {
@@ -2092,6 +2165,7 @@ function openTray(kind, btn) {
   for (const b of document.querySelectorAll('.tray-btn, .tray-clock')) b.classList.remove('open');
   btn.classList.add('open');
 
+  trayPop.dataset.kind = kind;
   trayPop.innerHTML = renderTrayContent(kind);
   trayPop.hidden = false;
   const r = btn.getBoundingClientRect();
@@ -2151,21 +2225,14 @@ function renderDesktopSurface() {
 /* Clock, Theme, Boot, Dock Magnification, Notch, Spotlight, Login */
 function clock() {
   const date = new Date(), digits = v => String(v).padStart(2, '0');
-  const h = date.getHours(), ap = h >= 12 ? 'PM' : 'AM', h12 = digits(h % 12 || 12);
-  const time12 = h12 + ':' + digits(date.getMinutes()) + ' ' + ap;
+  const h = date.getHours(), time = (h % 12 || 12) + ':' + digits(date.getMinutes()), time12 = time + (h >= 12 ? ' PM' : ' AM');
+  const day = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '');
   const mb = $('#menubar-clock');
-  if (mb) {
-    mb.textContent = innerWidth <= 650
-      ? time12
-      : date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + '  ' + time12;
-  }
+  if (mb) mb.textContent = innerWidth <= 650 ? time12 : day + '  ' + time12;
   const lockDate = $('#sys-login-date');
-  if (lockDate) lockDate.textContent = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  if (lockDate) lockDate.textContent = day;
   const lockTime = $('#sys-login-time');
-  if (lockTime) {
-    lockTime.textContent = digits(h % 12 || 12) + ':' + digits(date.getMinutes());
-    lockTime.dateTime = digits(h) + ':' + digits(date.getMinutes());
-  }
+  if (lockTime) { lockTime.textContent = time; lockTime.dateTime = digits(h) + ':' + digits(date.getMinutes()); }
   clearTimeout(clockTimer);
   clockTimer = setTimeout(clock, 60000 - date.getSeconds() * 1000 - date.getMilliseconds() + 30);
 }
@@ -2178,16 +2245,17 @@ function finishBoot() {
 function boot() {
   if (!document.documentElement.classList.contains('starting')) return;
   const ready = Promise.all([...document.querySelectorAll('.wallpaper')].map(img => img.decode?.().catch(() => {})));
-  Promise.race([Promise.all([ready, new Promise(r => setTimeout(r, 700))]), new Promise(r => setTimeout(r, 1400))]).then(finishBoot);
+  // The loader's 0.7s minimum counts from page start, so a slow connection doesn't wait for it twice
+  const minimum = new Promise(r => setTimeout(r, Math.max(0, 700 - performance.now())));
+  Promise.race([Promise.all([ready, minimum]), new Promise(r => setTimeout(r, 1400))]).then(finishBoot);
   $('.boot').addEventListener('pointerdown', finishBoot, { once: true });
 }
 
 function theme(value) {
   document.documentElement.dataset.theme = value;
+  applyWallpaperForMode(value); // the other theme's wallpaper is only fetched when first shown
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', value === 'dark' ? '#0b0d14' : '#edf1f8');
-  const lockThemeBtn = $('.sys-login-theme');
-  if (lockThemeBtn) lockThemeBtn.innerHTML = '<i>' + symbol(value === 'dark' ? 'sun' : 'moon') + '</i>';
   if (windows.has('settings')) renderWindow(windows.get('settings'), false);
   if (windows.has('lab')) renderWindow(windows.get('lab'), false);
   if (activeTray === 'control') trayPop.innerHTML = renderTrayContent('control');
@@ -2195,12 +2263,77 @@ function theme(value) {
 
 function setTheme(value) { storage.set('vryks-appearance', value); theme(value); }
 
+/* The notch and its drawer are one SVG shape that springs open from the top edge */
+const notchArea = $('.notch-area'), notchPath = $('#notch-shape path');
+const notchNow = { w: 118, h: 24, rb: 13, rs: 9 }, notchSpeed = { w: 0, h: 0, rb: 0, rs: 0 };
+let notchGoal = { ...notchNow }, notchFrame = 0, notchTick = 0, notchTimer = 0, notchPinned = false;
+
+function drawNotch() {
+  const { w, h } = notchNow;
+  const rb = Math.max(0, Math.min(notchNow.rb, w / 2, h));       // bottom corners
+  const rs = Math.max(0, Math.min(notchNow.rs, h - rb));         // inward curves where it meets the top edge
+  const l = 300 - w / 2, r = 300 + w / 2, n = v => v.toFixed(2);
+  notchPath.setAttribute('d', 'M' + n(l - rs) + ' 0A' + n(rs) + ' ' + n(rs) + ' 0 0 1 ' + n(l) + ' ' + n(rs)
+    + 'V' + n(h - rb) + 'A' + n(rb) + ' ' + n(rb) + ' 0 0 0 ' + n(l + rb) + ' ' + n(h)
+    + 'H' + n(r - rb) + 'A' + n(rb) + ' ' + n(rb) + ' 0 0 0 ' + n(r) + ' ' + n(h - rb)
+    + 'V' + n(rs) + 'A' + n(rs) + ' ' + n(rs) + ' 0 0 1 ' + n(r + rs) + ' 0Z');
+}
+
+function stepNotch(time) {
+  const dt = Math.min(.032, Math.max(0, time - notchTick) / 1000);
+  notchTick = time;
+  const damping = nav.inert ? 36 : 27; // a little bounce on the way out, none on the way back
+  let moving = false;
+  for (const k in notchNow) {
+    notchSpeed[k] += ((k === 'w' ? 380 : 300) * (notchGoal[k] - notchNow[k]) - damping * notchSpeed[k]) * dt;
+    notchNow[k] += notchSpeed[k] * dt;
+    if (Math.abs(notchGoal[k] - notchNow[k]) > .3 || Math.abs(notchSpeed[k]) > 4) moving = true;
+    else { notchNow[k] = notchGoal[k]; notchSpeed[k] = 0; }
+  }
+  drawNotch();
+  notchFrame = moving ? requestAnimationFrame(stepNotch) : 0;
+}
+
+function morphNotch() {
+  const phone = innerWidth <= 650;
+  notchGoal = nav.inert
+    ? { w: notch.offsetWidth, h: notch.offsetHeight, rb: 13, rs: 9 }
+    : { w: nav.offsetWidth, h: nav.offsetTop + nav.offsetHeight, rb: phone ? 24 : 30, rs: phone ? 8 : 18 };
+  if (reduced.matches) { Object.assign(notchNow, notchGoal); drawNotch(); return; }
+  if (!notchFrame) { notchTick = performance.now(); notchFrame = requestAnimationFrame(stepNotch); }
+}
+
 function toggleNav(open) {
-  $('.notch-area').classList.toggle('open', open);
+  clearTimeout(notchTimer);
+  if (!open) notchPinned = false;
+  if (nav.inert === !open) return;
+  notchArea.classList.toggle('open', open);
   nav.inert = !open;
   notch.setAttribute('aria-expanded', String(open));
   if (open) { closeMenu(); closeTray(); }
+  morphNotch();
 }
+
+// follows size changes: switching Nudge / Apps, rotating a phone
+const notchSizes = new ResizeObserver(morphNotch);
+notchSizes.observe(nav);
+notchSizes.observe(notch);
+
+// Mouse: opens on hover, closes shortly after leaving. A click keeps it open.
+notchArea.addEventListener('pointerenter', e => {
+  if (e.pointerType !== 'mouse' || e.buttons) return;
+  clearTimeout(notchTimer);
+  if (nav.inert) notchTimer = setTimeout(() => toggleNav(true), 70);
+});
+notchArea.addEventListener('pointerleave', e => {
+  if (e.pointerType !== 'mouse') return;
+  clearTimeout(notchTimer);
+  if (nav.inert || notchPinned) return;
+  notchTimer = setTimeout(function close() {
+    if (scrubbing) { notchTimer = setTimeout(close, 300); return; } // dragging the track position
+    if (!nav.querySelector(':focus-visible')) toggleNav(false);
+  }, 280);
+});
 
 function resetMagnification() {
   for (const b of dock.children) if (b.tagName === 'BUTTON') b.removeAttribute('style');
@@ -2208,7 +2341,7 @@ function resetMagnification() {
 
 function launchMotion(button) {
   if (!button || reduced.matches) return;
-  const art = button.querySelector('svg');
+  const art = button.querySelector('img, svg');
   if (art) art.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)', offset: .38 }, { transform: 'translateY(0)' }], { duration: 280, easing: ease });
 }
 
@@ -2232,7 +2365,11 @@ dock.addEventListener('pointermove', event => {
   });
 });
 dock.addEventListener('pointerleave', resetMagnification);
-notch.addEventListener('click', () => toggleNav(nav.inert));
+notch.addEventListener('click', () => {
+  if (nav.inert) { toggleNav(true); notchPinned = true; }
+  else if (!notchPinned) { clearTimeout(notchTimer); notchPinned = true; }
+  else toggleNav(false);
+});
 
 /* Spotlight Search */
 const searchable = [
@@ -2250,39 +2387,24 @@ const searchable = [
 function results() {
   const query = $('#search-field').value.trim().toLowerCase();
   const found = searchable.filter(([, s, t]) => (s + ' ' + t).toLowerCase().includes(query));
-  $('#results').innerHTML = found.map(([r, s, t]) => '<button type="button" class="result" data-app="' + esc(r) + '">' + esc(s) + '<small>' + esc(t) + '</small></button>').join('') || '<p class="empty">No matching apps, files, or cases.</p>';
+  $('#results').innerHTML = found.map(([r, s, t]) => '<button type="button" class="result" data-app="' + esc(r) + '"><span class="result__icon" aria-hidden="true">' + artwork((apps[r.split('/')[0]] || apps.site).art) + '</span><span class="result__title">' + esc(s) + '</span><small>' + esc(t) + '</small></button>').join('') || '<p class="empty">No matching apps, files, or cases.</p>';
 }
 function openSearch() { closeMenu(); closeTray(); toggleNav(false); searchTrigger = document.activeElement; searchLayer.hidden = false; $('#search-field').value = ''; results(); $('#search-field').focus(); }
 function closeSearch(focus = true) { if (searchLayer.hidden) return; searchLayer.hidden = true; if (focus && searchTrigger?.isConnected) searchTrigger.focus(); }
 
 /* Lock Screen: Click, Spacebar, Scroll, or Return unlocks into Desktop */
-let sysAccount = 'studio';
 let pendingDeepRoute = '';
 let loginAnim = null;
 
-function setSysAccount(kind) {
-  sysAccount = kind;
-  const isGuest = kind === 'guest';
-  const saved = getUser();
-  const avatar = $('#sys-avatar');
-  if (avatar) avatar.classList.toggle('is-guest', isGuest);
-  for (const btn of document.querySelectorAll('[data-sys-account]')) btn.classList.toggle('active', btn.dataset.sysAccount === kind);
-  const inp = $('#login-input');
-  $('#sys-login-name').textContent = isGuest ? 'Guest User' : ((saved && saved.account !== 'guest') ? saved.name : 'VRYKS Marketing');
-  $('#sys-login-sub').textContent = isGuest ? 'Guest User' : 'Look like a film. Sell like a funnel.';
-  if (inp) {
-    if (!isGuest && saved && saved.account !== 'guest' && !inp.value) inp.value = saved.name;
-    else if (isGuest) inp.value = '';
-  }
-}
-
-function openLogin(mode = 'studio', animate = true) {
+function openLogin(animate = true) {
   closeMenu(); closeTray(); toggleNav(false); closeSearch(false);
   loginAnim?.cancel(); loginAnim = null;
   loginTrigger = document.activeElement;
   document.documentElement.classList.add('locked');
-  setSysAccount(mode === 'guest' ? 'guest' : 'studio');
-  loginLayer.classList.remove('sleeping');
+  const saved = getUser();
+  const name = saved && saved.account !== 'guest' && saved.name !== 'VRYKS Studio' ? saved.name : '';
+  $('#sys-login-name').textContent = name || 'VRYKS Marketing';
+  $('#login-input').value = name;
   loginLayer.hidden = false;
   if (animate && !reduced.matches) loginAnim = loginLayer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: ease });
 }
@@ -2314,36 +2436,17 @@ function closeLogin(focus = true) {
 }
 
 function unlockFromLockScreen() {
-  if (loginLayer.hidden || loginLayer.classList.contains('sleeping')) return;
-  if (sysAccount === 'guest') {
-    completeLogin({ name: 'Guest User', email: '', account: 'guest' });
-    return;
-  }
+  if (loginLayer.hidden) return;
   const raw = ($('#login-input')?.value || '').trim();
-  const name = raw ? raw.slice(0, 28) : 'VRYKS Studio';
-  completeLogin({ name, email: '', account: 'studio' });
+  setUser({ name: raw ? raw.slice(0, 28) : 'VRYKS Studio', email: '', account: 'studio' });
+  closeLogin(true);
 }
-
-function updateUserUI() {
-  const user = getUser(), pill = $('#user-pill');
-  if (pill) {
-    pill.classList.toggle('signed-in', !!user);
-    if (user) {
-      pill.innerHTML = '<span class="user-dot" aria-hidden="true"></span><span class="user-pill-label">' + esc(user.name) + '</span>';
-    } else {
-      pill.innerHTML = '<i>' + symbol('user') + '</i><span class="user-pill-label">VRYKS</span>';
-    }
-  }
-}
-
-function completeLogin(user) { setUser(user); updateUserUI(); closeLogin(true); }
 
 let wheelCooldown = false;
 loginLayer.addEventListener('wheel', () => {
   if (loginLayer.hidden || wheelCooldown) return;
   wheelCooldown = true;
   setTimeout(() => { wheelCooldown = false; }, 500);
-  if (loginLayer.classList.contains('sleeping')) { loginLayer.classList.remove('sleeping'); return; }
   unlockFromLockScreen();
 }, { passive: true });
 
@@ -2419,14 +2522,6 @@ function handleAction(id) {
     case 'search': openSearch(); break;
     case 'exit-search': closeSearch(); break;
     case 'login': openLogin(); break;
-    case 'sys-sleep': loginLayer.classList.add('sleeping'); break;
-    case 'sys-restart':
-      try { sessionStorage.removeItem('vryks-unlocked'); } catch {}
-      document.documentElement.classList.add('locked', 'starting');
-      loginLayer.classList.remove('sleeping');
-      openLogin('studio', false);
-      boot();
-      break;
     case 'close-all': closeAllWindows(); break;
     case 'copy-email': navigator.clipboard?.writeText(SITE_META.email).catch(() => {}); break;
     case 'reset-start-form': startDraft.submitted = false; startDraft.error = ''; if (windows.has('start')) renderWindow(windows.get('start'), false); if (windows.has('site')) renderWindow(windows.get('site'), false); break;
@@ -2548,15 +2643,7 @@ document.addEventListener('click', e => {
   if (!path.includes(trayPop) && !b?.dataset.tray) closeTray();
 
   if (!loginLayer.hidden) {
-    if (loginLayer.classList.contains('sleeping')) { loginLayer.classList.remove('sleeping'); return; }
-    if (b?.dataset.action) { handleAction(b.dataset.action); return; }
-    if (b?.dataset.sysAccount) {
-      const kind = b.dataset.sysAccount;
-      if (kind === 'guest' && sysAccount === 'guest') completeLogin({ name: 'Guest User', email: '', account: 'guest' });
-      else setSysAccount(kind);
-      return;
-    }
-    if (!e.target.closest('.sys-login-bar, .sys-login-box, .sys-login-footer')) unlockFromLockScreen();
+    if (!e.target.closest('.sys-login-box')) unlockFromLockScreen();
     return;
   }
 
@@ -2573,10 +2660,19 @@ document.addEventListener('click', e => {
   if (b?.dataset.tray) { openTray(b.dataset.tray, b); return; }
   if (b?.dataset.menuCmd) { runMenuCommand(b.dataset.menuCmd); return; }
 
+  if (b?.dataset.safariClose) { closeSafariTab(b.dataset.safariClose); return; }
+  if (b?.dataset.safariFav) { safariState.tabs = safariState.tabs.filter(id => id !== 'newtab'); openApp('site/tab:' + b.dataset.safariFav); return; }
   if (b?.dataset.safariTab) { openApp('site/tab:' + b.dataset.safariTab); return; }
   if (b?.dataset.safariAct) {
-    if (b.dataset.safariAct === 'sidebar') safariState.sidebarOpen = !safariState.sidebarOpen;
-    if (windows.has('site')) renderWindow(windows.get('site'), false);
+    const act = b.dataset.safariAct, win = windows.get('site');
+    if (act === 'share') { shareSafariPage(b); return; }
+    if (act === 'newtab') { openApp('site/tab:newtab'); return; }
+    if (act === 'sidebar') safariState.sidebarOpen = !safariState.sidebarOpen;
+    if (act === 'overview') safariState.overview = !safariState.overview;
+    if (win) {
+      renderWindow(win, false);
+      if (act === 'reload') win.el.querySelector('.win-body').scrollTop = 0;
+    }
     return;
   }
 
@@ -2712,7 +2808,7 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   if (e.target.closest('[data-start-form]')) startDraft[e.target.name] = e.target.value;
   if (e.target.closest('[data-cpl-form]')) cplState[e.target.name] = e.target.value;
-  if (e.target.id === 'login-input' && sysAccount === 'studio') {
+  if (e.target.id === 'login-input') {
     const v = e.target.value.trim();
     $('#sys-login-name').textContent = (v ? v.slice(0, 28) : 'VRYKS Marketing');
   }
@@ -2727,11 +2823,13 @@ document.addEventListener('input', e => {
   if (e.target.dataset.sysVol) {
     sysState.volume = Number(e.target.value); sysState.muted = sysState.volume === 0;
     ambient.applyVol(); updateTrayIcons();
+    if (e.target.classList.contains('cc-range')) e.target.style.setProperty('--p', Math.round(sysState.volume * 100) + '%');
     const readout = e.target.closest('.tp-section, .info-card')?.querySelector('.lab-readout');
     if (readout) readout.textContent = sysState.muted ? 'Muted' : Math.round(sysState.volume * 100) + '%';
   }
   if (e.target.dataset.sysDim) {
     sysState.wallpaperDim = Number(e.target.value); applyGlass();
+    if (e.target.classList.contains('cc-range')) e.target.style.setProperty('--p', Math.round((1 - sysState.wallpaperDim / .45) * 100) + '%');
     const readout = e.target.closest('.tp-section')?.querySelector('.lab-readout');
     if (readout) readout.textContent = Math.round((1 - sysState.wallpaperDim * 1.4) * 100) + '%';
   }
@@ -2789,7 +2887,6 @@ document.addEventListener('submit', e => {
 document.addEventListener('keydown', e => {
   finishBoot();
   if (!loginLayer.hidden) {
-    if (loginLayer.classList.contains('sleeping')) { loginLayer.classList.remove('sleeping'); return; }
     if (e.key === ' ' && (document.activeElement !== $('#login-input') || !$('#login-input')?.value)) {
       e.preventDefault(); unlockFromLockScreen(); return;
     }
@@ -2827,7 +2924,7 @@ document.addEventListener('keydown', e => {
 $('#search-field').addEventListener('input', results);
 window.addEventListener('hashchange', () => {
   const route = location.hash.slice(1);
-  if (route === 'login') openLogin('studio', false);
+  if (route === 'login') openLogin(false);
   else if (route && valid(route)) openApp(route, { recordVisit: false });
 });
 window.addEventListener('resize', () => {
@@ -2856,11 +2953,8 @@ function init() {
     + utilAppIds.map(id => { const a = apps[id]; return '<button type="button" data-app="' + id + '" aria-label="' + esc(a.label) + '"><i class="dock-art">' + artwork(a.art) + '</i><span class="dock-tip">' + esc(a.label) + '</span></button>'; }).join('');
 
   renderMenuBar();
-  updateUserUI();
   updateTrayIcons();
   theme(storage.get('vryks-appearance') === 'light' ? 'light' : 'dark');
-  applyWallpaperForMode('dark');
-  applyWallpaperForMode('light');
   resetWallpaperSlideshow();
   clock();
   boot();
@@ -2871,10 +2965,10 @@ function init() {
 
   if (!unlocked) {
     if (initialRoute && initialRoute !== 'login' && valid(initialRoute)) pendingDeepRoute = initialRoute;
-    openLogin('studio', false);
+    openLogin(false);
   } else {
     document.documentElement.classList.remove('locked');
-    if (initialRoute === 'login') openLogin('studio', false);
+    if (initialRoute === 'login') openLogin(false);
     else if (initialRoute && valid(initialRoute)) openApp(initialRoute);
   }
 }
